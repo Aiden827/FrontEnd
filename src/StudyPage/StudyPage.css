@@ -1,0 +1,153 @@
+/* StudyPage.css - Study page styling with flexbox layout */
+
+.study-page {
+  padding: 2rem 1.5rem;
+  background-color: #f8f9fb;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.study-shell {
+  width: min(100%, 680px);
+  padding: 1rem;
+}
+
+.study-card-panel {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 2rem;
+  background: #e9f5ef;
+  border-radius: 32px;
+  border: 1px solid rgba(82, 132, 123, 0.18);
+  box-shadow: 0 24px 40px rgba(23, 45, 44, 0.1);
+}
+
+/* ========== WHAT NEXT SECTION ========== */
+
+.what-next-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  height: 80%;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.what-next-title {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #153435;
+  margin: 0;
+  text-align: center;
+}
+
+/* ========== STUDY OPTIONS CARDS ========== */
+
+.study-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.4rem;
+  width: 100%;
+  justify-items: center;
+  align-items: stretch;
+}
+
+.study-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 2rem 1.6rem;
+  width: 100%;
+  min-height: 260px;
+  background: linear-gradient(180deg, #ffffff 0%, #dceee3 100%);
+  border: 1px solid #b8d7ca;
+  border-radius: 24px;
+  cursor: pointer;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  box-shadow: 0 10px 24px rgba(20, 58, 54, 0.08);
+}
+
+.study-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+  border-color: rgba(0, 0, 0, 0.15);
+}
+
+.study-card:active {
+  transform: translateY(-2px);
+}
+
+.card-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #153435;
+  margin: 0;
+  text-align: center;
+}
+
+.card-subtitle {
+  font-size: 0.95rem;
+  color: #22534f;
+  margin: 0;
+  text-align: center;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .study-page {
+    padding: 1.5rem 1rem;
+  }
+
+  .what-next-title {
+    font-size: 1.5rem;
+  }
+
+  .study-card {
+    padding: 1.5rem;
+    height: 400px;
+  }
+
+  .card-title {
+    font-size: 1.5rem;
+  }
+
+  .card-subtitle {
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .study-page {
+    padding: 1rem;
+  }
+
+  .what-next-container {
+    max-width: 100%;
+    gap: 1.5rem;
+  }
+
+  .what-next-title {
+    font-size: 1.3rem;
+  }
+
+  .study-card {
+    padding: 1.2rem;
+  }
+
+  .card-title {
+    font-size: 1.1rem;
+  }
+}

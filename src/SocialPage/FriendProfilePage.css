@@ -1,0 +1,122 @@
+.friend-profile-page {
+  width: min(100%, 520px);
+  margin: 0 auto;
+  padding: 1.5rem 1rem 2rem;
+  display: flex;
+  justify-content: center;
+}
+
+.profile-card {
+  display:flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  width: 100%;
+  background: #eef2f4;
+  border: 1px solid rgba(55, 103, 97, 0.18);
+  border-radius: 32px;
+  box-shadow: 0 24px 48px rgba(23, 45, 44, 0.18);
+  padding: 2rem 1.8rem 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.4rem;
+}
+
+.profile-close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 6px;
+  background: #406761;
+  color: #f5fbf8;
+  font-size: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(20, 57, 53, 0.16);
+}
+
+.profile-close:hover {
+  background: #315954;
+}
+
+.profile-card h1 {
+  margin: 0;
+  font-size: 2rem;
+  color: #153435;
+}
+
+.profile-avatar {
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 4px solid #0f2b28;
+  box-shadow: inset 0 0 0 1px rgba(20, 57, 53, 0.12);
+}
+
+.profile-name {
+  margin: 0;
+  font-size: 1.2rem;
+  color: #1c3e3b;
+  font-weight: 700;
+}
+
+.profile-stats {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.profile-stat {
+  width: 93%;
+  padding: 0.95rem 1rem;
+  border-radius: 18px;
+  background: #8aa39c;
+  color: #0f2b28;
+  font-weight: 700;
+  text-align: center;
+  border: 1px solid rgba(82, 132, 123, 0.22);
+}
+
+.profile-actions {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.profile-action {
+  padding: 1rem 0.95rem;
+  border: none;
+  border-radius: 22px;
+  background: #7a9c91;
+  color: #f4f8f6;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.profile-action.secondary {
+  background: #5c7b71;
+}
+
+@media (max-width: 560px) {
+  .friend-profile-page {
+    padding: 1rem 0.75rem 1.5rem;
+  }
+
+  .profile-card {
+    padding: 1.6rem 1.2rem 1.6rem;
+  }
+
+  .profile-actions {
+    grid-template-columns: 1fr;
+  }
+}

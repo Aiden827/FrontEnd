@@ -1,0 +1,420 @@
+/* HomePage.css - Main page styling */
+
+.homepage {
+  padding: 2rem 1.5rem;
+  background-color: #f8f9fb;
+  min-height: 100vh;
+}
+
+/* Screen reader only text */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Welcome Section */
+.welcome-section {
+  margin-bottom: 2.5rem;
+}
+
+.welcome-title {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #1a202c;
+  margin: 0 0 0.5rem 0;
+}
+
+.username {
+  color: #4a90e2;
+  font-weight: 800;
+}
+
+.welcome-subtitle {
+  font-size: 0.95rem;
+  color: #5a6c7d;
+  margin: 0 0 1.5rem 0;
+  font-weight: 500;
+}
+
+.progress-value {
+  font-weight: 700;
+  color: #4a90e2;
+}
+
+/* Badges Container */
+.badges-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-left: 1.5rem;
+  width: calc(100% - 3rem);
+}
+
+.badge {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 1rem;
+  padding: 1.2rem;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  border: 1px solid rgba(0, 0, 0, 0.04);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  min-height: 90px;
+}
+
+.badge:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.badge-icon {
+  font-size: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.5rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex-shrink: 0;
+}
+
+.badge-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  justify-content: center;
+}
+
+.badge-label {
+  font-size: 0.8rem;
+  color: #8a9aaa;
+  margin: 0;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.badge-progress {
+  width: 100%;
+  height: 8px;
+  background: rgba(74, 144, 226, 0.12);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 0.25rem;
+}
+
+.badge-progress-fill {
+  height: 100%;
+  background: linear-gradient(135deg, #4a90e2 0%, #357abd 100%);
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.badge-value {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #1a202c;
+  margin: 0;
+}
+
+.badge-streak {
+  background: linear-gradient(135deg, rgba(74, 144, 226, 0.08) 0%, rgba(144, 202, 249, 0.08) 100%);
+}
+
+.badge-time {
+  background: linear-gradient(135deg, rgba(100, 200, 150, 0.08) 0%, rgba(144, 238, 144, 0.08) 100%);
+}
+
+/* Continue Learning Section */
+.continue-section {
+  margin-bottom: 2.5rem;
+  padding: 1.5rem;
+  background: white;
+  border-radius: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  border: 1px solid rgba(0, 0, 0, 0.04);
+}
+
+.section-title {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #1a202c;
+  margin: 0 0 1.5rem 0;
+}
+
+/* Lesson Carousel */
+.lesson-carousel {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  position: relative;
+  min-height: 120px;
+}
+
+.lesson-cards {
+  display: flex;
+  gap: 1rem;
+  overflow: hidden;
+  width: 100%;
+  transition: transform 0.3s ease;
+}
+
+.lesson-card {
+  flex: 0 0 220px;
+  padding: 1.5rem;
+  background: linear-gradient(135deg, #32724b 0%, #01361c 100%);
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 160px;
+  cursor: pointer;
+  transition: transform 0.3s ease, opacity 0.3s ease;
+  opacity: 1;
+  border: 2px solid transparent;
+}
+
+.lesson-card.active {
+  opacity: 1;
+  border-color: rgba(255, 255, 255, 0.3);
+  transform: scale(1.02);
+}
+
+.lesson-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: rgb(0, 0, 0);
+  margin: 0;
+  text-align: center;
+}
+
+.carousel-nav {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: none;
+  background: #f0f2f5;
+  color: #4a90e2;
+  font-size: 1.2rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  flex-shrink: 0;
+  min-width: 44px;
+}
+
+.carousel-nav:hover:not(:disabled) {
+  background: #e0e4e9;
+  transform: scale(1.1);
+}
+
+.carousel-nav:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.carousel-indicators {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.indicator {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(0, 0, 0, 0.15);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.indicator.active {
+  background: #4a90e2;
+  transform: scale(1.3);
+}
+
+.continue-btn {
+  width: 100%;
+  padding: 1rem;
+  background: linear-gradient(135deg, #4a90e2 0%, #357abd 100%);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+}
+
+.continue-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 16px rgba(74, 144, 226, 0.3);
+}
+
+.continue-btn:active {
+  transform: translateY(0);
+}
+
+/* Goals Section */
+.goals-section {
+  padding: 1.5rem;
+  background: white;
+  border-radius: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  border: 1px solid rgba(0, 0, 0, 0.04);
+}
+
+.goals-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.goal-item {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  min-height: 40px;
+}
+
+.goal-checkbox {
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  flex-shrink: 0;
+  cursor: pointer;
+  accent-color: #4a90e2;
+  border-radius: 6px;
+  border: 2px solid #d0d8e0;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.goal-checkbox:hover {
+  border-color: #4a90e2;
+}
+
+.goal-checkbox:checked {
+  background: #4a90e2;
+  border-color: #4a90e2;
+}
+
+.goal-label {
+  font-size: 1rem;
+  color: #2a3f5f;
+  margin: 0;
+  cursor: pointer;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  flex: 1;
+}
+
+.goal-label.completed {
+  color: #a0aab8;
+  text-decoration: line-through;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .homepage {
+    padding: 1.5rem 1rem;
+  }
+
+  .welcome-title {
+    font-size: 1.5rem;
+  }
+
+  .section-title {
+    font-size: 1.1rem;
+  }
+
+  .badges-container {
+    gap: 0.75rem;
+  }
+
+  .badge {
+    padding: 1rem;
+  }
+
+  .lesson-card {
+    flex: 0 0 calc(60% - 0.5rem);
+    min-height: 130px;
+  }
+
+  .lesson-title {
+    font-size: 1rem;
+  }
+
+  .carousel-nav {
+    width: 36px;
+    height: 36px;
+    font-size: 1.3rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .homepage {
+    padding: 1rem;
+  }
+
+  .welcome-title {
+    font-size: 1.3rem;
+  }
+
+  .welcome-subtitle {
+    font-size: 0.9rem;
+  }
+
+  .badges-container {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .continue-section,
+  .goals-section {
+    padding: 1.25rem;
+    border-radius: 16px;
+  }
+
+  .section-title {
+    font-size: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .lesson-card {
+    flex: 0 0 calc(70% - 0.5rem);
+    padding: 1.25rem;
+  }
+
+  .goals-list {
+    gap: 0.75rem;
+  }
+
+  .goal-label {
+    font-size: 0.95rem;
+  }
+}

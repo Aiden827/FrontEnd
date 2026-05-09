@@ -1,0 +1,117 @@
+/* App.css - Main application layout */
+
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.main-content {
+  flex: 1;
+  padding: 2rem;
+}
+
+
+.nav-button:hover {
+  background: #2f4852;
+  transform: translateY(-1px);
+}
+
+.nav-active {
+  background: #ecf4f1;
+  color: #1f343a;
+}
+
+.nav-icon {
+  font-size: clamp(1rem, 4vw, 1.35rem);
+  line-height: 1;
+}
+
+.nav-label {
+  font-size: clamp(0.8rem, 2.5vw, 1rem);
+  font-weight: 600;
+}
+
+/* Mobile First - Small screens (320px and up) */
+@media (max-width: 480px) {
+  .study-shell {
+    padding: 0.75rem;
+    gap: 1rem;
+  }
+
+  .study-card {
+    border-radius: 24px;
+    max-width: 100%;
+  }
+
+  .study-header {
+    padding: 1rem 1.2rem;
+  }
+
+  .study-body {
+    padding: 1rem 1.2rem 1.3rem;
+    gap: 1rem;
+  }
+
+  .card-grid {
+    gap: 1rem;
+  }
+
+  .choice-card {
+    padding: 0.9rem 1rem;
+    border-radius: 16px;
+  }
+
+  .bottom-nav {
+    gap: 0.6rem;
+    max-width: 100%;
+  }
+
+  .nav-button {
+    min-width: 70px;
+    padding: 0.8rem 0.5rem;
+  }
+}
+
+/* Tablet - Medium screens (481px to 768px) */
+@media (min-width: 481px) and (max-width: 768px) {
+  .study-shell {
+    padding: 1.2rem;
+  }
+
+  .study-card {
+    max-width: 90%;
+  }
+
+  .choice-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+}
+
+/* Desktop - Large screens (769px and up) */
+@media (min-width: 769px) {
+  .study-shell {
+    padding: 2rem;
+  }
+
+  .study-card {
+    max-width: 450px;
+    box-shadow: 0 28px 60px rgba(15, 32, 51, 0.2);
+  }
+
+  .choice-card {
+    padding: 1.3rem 1.4rem;
+  }
+
+  .bottom-nav {
+    gap: 1rem;
+    max-width: 450px;
+  }
+
+  .nav-button {
+    min-width: 90px;
+    padding: 1rem 0.8rem;
+  }
+}
