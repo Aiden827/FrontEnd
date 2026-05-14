@@ -1,0 +1,217 @@
+.friends-page {
+  width: 90%;
+  margin: 0 auto;
+  padding: 1rem;
+  color: white;
+}
+
+.leaderboard-card {
+  width: 135%;
+  margin-left: -17.5%;
+  height: 33dvh;
+  padding: 1rem;
+  background: rgba(255, 255, 255, 1);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.25rem;
+}
+
+.leaderboard-switch {
+  height: 50px;
+  width: 100%;
+  display: flex;
+  border-radius: 999px;
+  border: 1px solid rgb(0, 0, 0);
+  overflow: hidden;
+}
+
+.switch-option {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: rgba(0, 0, 0, 0.5);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.switch-option:first-child {
+  border-right: 1px solid rgba(0, 0, 0, 0.3);
+}
+
+.switch-option--active {
+  background: #111827;
+  color: #ffffff;
+}
+
+/* Podium */
+.podium {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0.25rem;
+  width: 80%;
+  flex: 1;
+}
+
+.rank {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px 6px 0 0;
+  font-weight: 700;
+  color: #fff;
+  gap: 0.15rem;
+  margin-bottom: 1rem;
+}
+
+.rank-number {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: rgba(13, 13, 13, 0.8);
+  line-height: 1;
+}
+
+.rank-username {
+  font-size: 0.65rem;
+  font-weight: 500;
+  color: rgba(13, 13, 13, 0.7);
+  margin: 0;
+}
+
+.first-rank {
+  height: 100px;
+  background: #ffdb5a;
+  color: #000;
+  font-size: 1rem;
+}
+
+.second-rank {
+  height: 80px;
+  background: #eddf4f;
+  color: #000;
+  font-size: 1rem;
+}
+
+.third-rank {
+  height: 65px;
+  background: #dede54;
+  color: #000;
+  font-size: 1rem;
+}
+
+.fourth-rank,
+.fifth-rank {
+  width: 135%;
+  margin-left: -17.5%;
+  margin-bottom: 0.25rem;
+  height: 30px;
+  padding: 0 1rem;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 1);
+  color: rgba(0, 0, 0, 1);
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.row-rank-number {
+  font-weight: 700;
+  font-size: 1rem;
+  min-width: 1.25rem;
+  text-align: center;
+}
+
+.row-name {
+  flex: 1;
+  height: 300px;
+  text-align: left;
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding-top: 30px;
+  padding-right: 250px;
+}
+
+.friends-list {
+  width: 135%;
+  margin-left: -17.5%;
+  margin-top: 0.75rem;
+  background: rgba(255, 255, 255, 1);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.friends-list-header {
+  width: 100%;
+  height: 40px;
+  padding: 0 1rem;
+  background: #ff671b;
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+}
+
+.friend-row {
+  width: 100%;
+  height: 50px;
+  padding: 0 1rem;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  background: rgba(255, 255, 255, 1);
+  color: rgb(48, 42, 38);
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+}
+
+.friend-search-container {
+  width: 100%;
+  padding: 0.5rem 1rem;
+  background: rgba(255, 255, 255, 1);
+}
+
+.friend-search-bar {
+  width: 100%;
+  height: 35px;
+  padding: 0.5rem;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 6px;
+}
+
+.add-friend {
+  width: 48%;
+  height: 35px;
+  padding: 0.5rem;
+  background: #111827;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.add-QR {
+  width: 48%;
+  margin-left: 4%;
+  height: 35px;
+  padding: 0.5rem;
+  background: #111827;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  margin-bottom: 0.5rem;
+}

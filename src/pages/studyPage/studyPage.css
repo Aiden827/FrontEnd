@@ -1,0 +1,45 @@
+.studyPage {
+  display: flex;
+  flex-direction: column;
+  gap: 50px;
+}
+
+.studyPage-title {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 50px;
+}
+.lessonPage-Card,
+.reviewPage-Card {
+  gap: 50px;
+  width: 100%;
+  height: 140px;
+  padding: 1rem;
+  background: rgba(255, 255, 255, 1);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  color: #f9fafb;
+  display: flex;
+  align-items: center;
+}
+
+.lessonPage-title,
+.reviewPage-title {
+  height: 5rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #6b7280;
+}
+
+.lessonPage-content,
+.reviewPage-content {
+  display: block;
+  width: 100%;
+  padding: 0.6rem 1rem;
+  background: rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 8px;
+  font-size: 0.9rem;
+  color: #374151;
+}
