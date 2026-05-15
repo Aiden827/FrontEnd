@@ -7,8 +7,9 @@ function FriendProfile() {
 
   return (
     <div className="friend-profile-page">
-      <button className="fp-back" onClick={() => navigate('/friends')}>← Back</button>
       <div className="friend-profile-card">
+        <button className="fp-back" onClick={() => navigate('/friends')}>x</button>
+        <div className="fp-avatar">{friend.name[0]}</div>
         <h2 className="fp-name">{friend.name}</h2>
         <div className="fp-stat">
           <span className="fp-stat-label">Streak</span>
@@ -21,6 +22,10 @@ function FriendProfile() {
         <div className="fp-stat">
           <span className="fp-stat-label">Currently On</span>
           <span className="fp-stat-value">{friend.lesson}</span>
+        </div>
+        <div className="fp-btn-row">
+          <button className="add-friend-btn">Add Friend</button>
+          <button className="share-fp-btn">Share Profile</button>
         </div>
       </div>
     </div>

@@ -1,0 +1,128 @@
+﻿.selection-page {
+  width: 90%;
+  margin: 0 auto;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.selection-back {
+  align-self: flex-start;
+  width: 32px;
+  height: 32px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 6px;
+  color: #fff;
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.selection-title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0;
+  text-align: center;
+}
+
+.selection-divider {
+  border: none;
+  height: 5px;
+  width: 100%;
+  margin: 0;
+  background: linear-gradient(to right, #ffffff 60%, #ffa200 20%);
+}
+
+.selection-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.selection-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    user-select: none;
+}
+
+.selection-item--selected {
+    background: rgba(34, 197, 94, 0.15);
+    border-color: #e19405;
+}
+
+.selection-item-check {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #fff;
+    flex-shrink: 0;
+    transition: background 0.15s, border-color 0.15s;
+}
+
+.selection-item--selected .selection-item-check {
+    background: #22c55e;
+    border-color: #22c55e;
+}
+
+.selection-item-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+}
+
+.selection-item-id {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.selection-item--selected .selection-item-id {
+    color: #86efac;
+}
+
+.selection-item-topic {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #fff;
+}
+
+.start-btn {
+    align-self: center;
+    width: 100%;
+    padding: 0.75rem;
+    background: #22c55e;
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.start-btn--disabled {
+    background: rgba(255, 255, 255, 0.15);
+    cursor: not-allowed;
+}

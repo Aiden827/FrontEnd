@@ -12,6 +12,7 @@
 }
 .lessonPage-Card,
 .reviewPage-Card {
+  cursor: pointer;
   gap: 50px;
   width: 100%;
   height: 140px;
