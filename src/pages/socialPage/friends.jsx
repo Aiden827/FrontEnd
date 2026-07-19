@@ -1,32 +1,75 @@
-﻿import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import './friends.css'
-import './popup.css'
+﻿import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import './friends.css';
+import './popup.css';
+import { recallFriends, friendStats, searchFriends } from '../../../api';
+
+const levenshteinDistance = (a, b) => {
+  const rows = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)])
+  rows[0] = Array.from({ length: b.length + 1 }, (_, j) => j)
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      rows[i][j] = a[i - 1] === b[j - 1]
+        ? rows[i - 1][j - 1]
+        : 1 + Math.min(rows[i - 1][j - 1], rows[i - 1][j], rows[i][j - 1])
+    }
+  }
+  return rows[a.length][b.length]
+}
+
+const similarityScore = (name = '', query) => {
+  const n = name.toLowerCase()
+  const q = query.toLowerCase()
+  if (n === q) return -2
+  if (n.startsWith(q)) return -1
+  if (n.includes(q)) return 0
+  return levenshteinDistance(n, q)
+}
 
 function Profile() {
-  const [tab, setTab] = useState('Streak')
+  const [tab, setTab] = useState('streak')
   const [popup, setPopup] = useState(null)
+  const [friendsList, setFriendsList] = useState([ ])
+  const [friendData, setFriendData] = useState([ ])
+  const [searchQuery, setSearchQuery] = useState('')
+  const [searchResults, setSearchResults] = useState([])
+  const [friendSearchTerm, setFriendSearchTerm] = useState('')
   const navigate = useNavigate()
 
-  const users = [
-    { rank: 1, name: 'User1', streak: 15,  solved: 42 },
-    { rank: 2, name: 'User2', streak: 12,  solved: 38 },
-    { rank: 3, name: 'User3', streak: 10,  solved: 31 },
-    { rank: 4, name: 'User4', streak: null, solved: null },
-    { rank: 5, name: 'User5', streak: null, solved: null },
-  ]
-
-  const friends = [
-    { name: 'Friend1', streak: 8,  solved: 24, lesson: 'Lesson 3.1' },
-    { name: 'Friend2', streak: 5,  solved: 17, lesson: 'Lesson 2.4' },
-    { name: 'Friend3', streak: 21, solved: 60, lesson: 'Lesson 5.2' },
-    { name: 'Friend4', streak: 1,  solved: 3,  lesson: 'Lesson 1.1' },
-  ]
-
-  const getStat = (user) => {
-    if (tab === 'Streak') return user.streak ?? '___'
-    return user.solved ?? '___'
+  useEffect(() => { const loadFriends = async() => {
+    try {
+      const fData = await recallFriends();
+      const friendInfo = await friendStats()
+      setFriendsList(fData);
+      setFriendData(friendInfo)
+    } catch(err) {
+      console.error('could not retrieve friends', err);
+    }
   }
+    loadFriends();
+  }, [])
+//debounce effect
+  useEffect(() => {
+    const debounce = setTimeout(async () => {
+      if (searchQuery.length < 2) {
+        setSearchResults([])
+        return
+      }
+      try {
+        const results = await searchFriends(searchQuery)
+        setSearchResults(results.slice(0, 5))
+      } catch(err) {
+        console.error('Search Failed', err)
+      }
+    }, 300)
+    return () => clearTimeout(debounce)
+  }, [searchQuery])
+
+  const sortedList = [...friendData].sort((a,b) => tab === 'Streak'? b.daysstreak - a.daysstreak : b.questionsdone - a.questionsdone)
+  const friendIds = new Set(friendsList.map((friend) => friend.user_id ?? friend.friend_id ?? friend.id))
+  const displayedFriends = friendSearchTerm.trim()
+    ? [...friendsList].sort((a, b) => similarityScore(a.username, friendSearchTerm) - similarityScore(b.username, friendSearchTerm))
+    : friendsList
 
   return (
     <>
@@ -36,8 +79,8 @@ function Profile() {
         <div className="leaderboard-card">
           <div className="leaderboard-switch">
             <button
-              className={`switch-option${tab === 'Streak' ? ' switch-option--active' : ''}`}
-              onClick={() => setTab('Streak')}
+              className={`switch-option${tab === 'streak' ? ' switch-option--active' : ''}`}
+              onClick={() => setTab('streak')}
             >
               Streak
             </button>
@@ -48,44 +91,62 @@ function Profile() {
               Questions Solved
             </button>
           </div>
-
           <div className="podium">
-            <div className="rank second-rank">
-              <span className="rank-number">2</span>
-              <p className="rank-username">{users[1].name}</p>
-            </div>
-            <div className="rank first-rank">
-              <span className="rank-number">1</span>
-              <p className="rank-username">{users[0].name}</p>
-            </div>
-            <div className="rank third-rank">
-              <span className="rank-number">3</span>
-              <p className="rank-username">{users[2].name}</p>
-            </div>
+            {sortedList[1] && (
+              <div className="rank second-rank">
+                <span className="rank-number">2</span>
+                <p className="rank-username">{sortedList[1].username}</p>
+                <p className="rank-stat">{tab === 'streak' ? sortedList[1].daysstreak : sortedList[1].questionsdone}</p>
+              </div>
+            )}
+            {sortedList[0] && (
+              <div className="rank first-rank">
+                <span className="rank-number">1</span>
+                <p className="rank-username">{sortedList[0].username}</p>
+                <p className="rank-stat">{tab === 'streak' ? sortedList[0].daysstreak : sortedList[0].questionsdone}</p>
+              </div>
+            )}
+            {sortedList[2] && (
+              <div className="rank third-rank">
+                <span className="rank-number">3</span>
+                <p className="rank-username">{sortedList[2].username}</p>
+                <p className="rank-stat">{tab === 'streak' ? sortedList[2].daysstreak : sortedList[2].questionsdone}</p>
+              </div>
+            )}
           </div>
         </div>
 
-        <div className="rank fourth-rank">
-          <span className="row-name"> 4 | {users[3].name}: {getStat(users[3])}</span>
-        </div>
-        <div className="rank fifth-rank">
-          <span className="row-name"> 5 | {users[4].name}: {getStat(users[4])}</span>
-        </div>
+        {sortedList[3] && (
+          <div className="rank fourth-rank">
+            <span className="row-name"> 4 | {sortedList[3].username}: {tab === 'streak' ? sortedList[3].daysstreak : sortedList[3].questionsdone}</span>
+          </div>
+        )}
+        {sortedList[4] && (
+          <div className="rank fifth-rank">
+            <span className="row-name"> 5 | {sortedList[4].username}: {tab === 'streak' ? sortedList[4].daysstreak : sortedList[4].questionsdone}</span>
+          </div>
+        )}
 
         <div className="friends-list">
           <div className="friends-list-header">Friends</div>
           <div className="friend-search-container">
             <button className="add-friend" onClick={() => setPopup('addFriend')}>Add friend</button>
             <button className="add-QR" onClick={() => setPopup('myQR')}>My QR</button>
-            <input className="friend-search-bar" type="text" placeholder="Search friends..." />
+            <input
+              className="friend-search-bar"
+              type="text"
+              value={friendSearchTerm}
+              onChange={(e) => setFriendSearchTerm(e.target.value)}
+              placeholder="Search friends..."
+            />
           </div>
-          {friends.map((friend, i) => (
+          {displayedFriends.map((friend, i) => (
             <div
               key={i}
               className="friend-row"
-              onClick={() => navigate(`/friends/${friend.name}`, { state: friend })}
+              onClick={() => navigate(`/friends/${friend.username}`, { state: friend })}
             >
-              {friend.name}
+              {friend.username}
             </div>
           ))}
         </div>
@@ -99,8 +160,27 @@ function Profile() {
             {popup === 'addFriend' && (
               <>
                 <h2 className="popup-title">Add a Friend</h2>
-                <input className="popup-input" type="text" placeholder="Enter username..." />
-                <button className="popup-action-btn">Send Request</button>
+                <input
+                  className="popup-input"
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Enter username..."
+                />
+                {searchResults.map((user) => (
+                  <div
+                    key={user.user_id}
+                    className={`search-result-row${friendIds.has(user.user_id) ? ' already-friend' : ''}`}
+                    onClick={() => {
+                      setPopup(null)
+                      setSearchQuery('')
+                      setSearchResults([])
+                      navigate(`/friends/${user.username}`, { state: user })
+                    }}
+                  >
+                    {user.username}
+                  </div>
+                ))}
                 <div className="scanning-box">Scan Friend QR</div>
               </>
             )}

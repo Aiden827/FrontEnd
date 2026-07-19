@@ -1,21 +1,54 @@
-﻿import { useNavigate } from 'react-router-dom'
-import { useLesson } from '../../../context/LessonContext'
+﻿import { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import './lessonSelection.css'
-
-const LESSONS = [
-  { id: 'Lesson 4.1', topic: 'Intro to Quadratics' },
-  { id: 'Lesson 4.2', topic: 'Factoring Quadratics' },
-  { id: 'Lesson 4.3', topic: 'The Quadratic Formula' },
-  { id: 'Lesson 4.4', topic: 'Completing the Square' },
-  { id: 'Lesson 4.5', topic: 'Graphing Parabolas' },
-]
+import { getUnits, getLessons, recallStats } from '../../../../api'
 
 function LessonSelection() {
   const navigate = useNavigate()
-  const { lessonOn } = useLesson()
-  const currentIndex = LESSONS.findIndex((l) => l.id === lessonOn)
+  const [lessonOn, setLessonOn] = useState(1)
+  const [lessons, setLessons] = useState([])
+  const [units, setUnits] = useState([])
+  const [collapsed, setCollapsed] = useState(new Set())
 
-  const getStatus = (i) => {
+  useEffect(() => {
+    const loadData = async () => {
+      try {
+        const unitsData = await getUnits()
+        const lessonsData = await Promise.all(
+          unitsData.map(unit => getLessons(unit.unit_id))
+        ).then(arrays => arrays.flat())
+        
+        setUnits(unitsData)
+        setLessons(lessonsData)
+        
+        // Only try to get stats if needed
+        try {
+          const statsData = await recallStats()
+          if (statsData?.[0]?.current_lesson_id) {
+            setLessonOn(statsData[0].current_lesson_id)
+          }
+        } catch {
+          console.log('Stats not available, using default')
+        }
+      } catch (err) {
+        console.error('Error loading data:', err)
+      }
+    }
+    loadData()
+  }, [])
+
+  const currentIndex = lessons.findIndex((l) => l.lesson_id === lessonOn)
+
+  const toggleCollapse = (unitId) => {
+    setCollapsed(prev => {
+      const next = new Set(prev)
+      next.has(unitId) ? next.delete(unitId) : next.add(unitId)
+      return next
+    })
+  }
+
+  const getStatus = (lesson) => {
+    const i = lessons.findIndex(l => l.lesson_id === lesson.lesson_id)
     if (i < currentIndex) return 'done'
     if (i === currentIndex) return 'current'
     return 'upcoming'
@@ -27,22 +60,40 @@ function LessonSelection() {
       <h1 className="selection-title">Lessons</h1>
 
       <div className="timeline">
-        {LESSONS.map((lesson, i) => {
-          const status = getStatus(i)
+        {units.map(unit => {
+          const unitLessons = lessons.filter(l => l.unit_id === unit.unit_id)
+          const isCollapsed = collapsed.has(unit.unit_id)
+
           return (
-            <div key={lesson.id} className={`timeline-item timeline-item--${status}`}>
-              <div className="timeline-node">
-                {status === 'done' && <span className="timeline-check">✓</span>}
-                {status === 'current' && <span className="timeline-dot" />}
+            <div key={`unit-${unit.unit_id}`} className="timeline-unit-group">
+              <div className="timeline-unit-header" onClick={() => toggleCollapse(unit.unit_id)}>
+                <span className="timeline-unit-label">{unit.unit_title}</span>
+                <span className="timeline-unit-topic">{unit.topic}</span>
+                <span className={`timeline-unit-chevron${isCollapsed ? ' timeline-unit-chevron--collapsed' : ''}`} />
               </div>
-              <div className="timeline-card">
-                <div className="timeline-card-text">
-                  <span className="timeline-label">{lesson.id}</span>
-                  <span className="timeline-topic">{lesson.topic}</span>
-                </div>
-                {status === 'current' && <span className="timeline-badge">Current</span>}
-                {status === 'done' && <span className="timeline-badge timeline-badge--done">Done</span>}
-              </div>
+              {!isCollapsed && unitLessons.map(lesson => {
+                const status = getStatus(lesson)
+                return (
+                  <div
+                    key={lesson.lesson_id}
+                    className={`timeline-item timeline-item--${status}`}
+                    onClick={() => navigate(`/studyPage/lesson/${encodeURIComponent(lesson.lesson_id)}`, { state: lesson })}
+                  >
+                    <div className="timeline-node">
+                      {status === 'done' && <span className="timeline-check">✓</span>}
+                      {status === 'current' && <span className="timeline-dot" />}
+                    </div>
+                    <div className="timeline-card">
+                      <div className="timeline-card-text">
+                        <span className="title-label">{lesson.lesson_id}</span>
+                        <span className="timeline-label">{lesson.lessontitle}</span>
+                      </div>
+                      {status === 'current' && <span className="timeline-badge">Current</span>}
+                      {status === 'done' && <span className="timeline-badge timeline-badge--done">Done</span>}
+                    </div>
+                  </div>
+                )
+              })}
             </div>
           )
         })}

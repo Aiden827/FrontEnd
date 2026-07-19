@@ -32,6 +32,7 @@
 
 /* Timeline */
 .timeline {
+  margin-left: -2.25rem;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -48,10 +49,68 @@
   background: rgba(255, 255, 255, 0.2);
 }
 
+.timeline-unit-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.timeline-unit-group:first-child {
+  margin-top: 0;
+}
+
+.timeline-unit-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.6rem 0.9rem;
+  background: #1E4633;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+  border-radius: 8px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.timeline-unit-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #ffffff;
+  white-space: nowrap;
+  margin-top: 0.15rem;
+}
+
+.timeline-unit-topic {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #fff;
+  white-space: normal;
+  word-wrap: break-word;
+}
+
+.timeline-unit-chevron {
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
+  margin-top: 0.3rem;
+  border-right: 2px solid #fff;
+  border-bottom: 2px solid #fff;
+  transform: rotate(45deg);
+  transition: transform 0.2s ease;
+}
+
+.timeline-unit-chevron--collapsed {
+  transform: rotate(-45deg);
+}
+
 .timeline-item {
   position: relative;
   display: flex;
   align-items: center;
+  width: 115%;
   gap: 1rem;
   padding: 0.6rem 0;
 }
@@ -105,11 +164,11 @@
   justify-content: space-between;
   padding: 0.75rem 1rem;
   border-radius: 10px;
-  background: rgba(255, 255, 255, 1);
+  background: #1E4633;
 }
 
 .timeline-item--upcoming .timeline-card {
-  background: rgba(255, 255, 255, 0.08);
+  background: #1E4633;
 }
 
 .timeline-card-text {
@@ -121,13 +180,7 @@
 .timeline-label {
   font-size: 0.75rem;
   font-weight: 600;
-  color: #6b7280;
-}
-
-.timeline-topic {
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: #111827;
+  color: rgba(255, 255, 255, 0.7);
 }
 
 .timeline-item--upcoming .timeline-label,
@@ -139,7 +192,7 @@
   font-size: 0.7rem;
   font-weight: 700;
   color: #fff;
-  background: #ff671b;
+  background: #1E4633;
   padding: 0.2rem 0.5rem;
   border-radius: 999px;
 }

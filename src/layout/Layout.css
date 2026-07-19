@@ -7,14 +7,14 @@
   position: relative;
   overflow: hidden;
 
-  /* Dark lined-notebook background */
-  background-color: #000;
+  /* Light lined-notebook background */
+  background-color: #DDEBD4;
   background-image: repeating-linear-gradient(
     to bottom,
     transparent,
     transparent 39px,
-    rgba(255, 255, 255, 0.2) 39px,
-    rgba(255, 255, 255, 0.2) 40px
+    rgba(0, 0, 0, 0.2) 39px,
+    rgba(0, 0, 0, 0.2) 40px
   );
 
   /* Blue phone-frame border */
@@ -25,5 +25,5 @@
   flex: 1;
   overflow-y: auto;
   padding: 1rem;
-  color: #f9fafb;
+  color: #06090a;
 }

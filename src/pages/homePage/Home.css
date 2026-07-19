@@ -1,28 +1,59 @@
 .home {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 0.5rem;
+  position: relative;
+}
+
+.home h1 {
+  margin-top: 20px;
+  height: 100;
+  color: black;
+  text-align: center;
+  font-weight: 350;
+}
+
+.notif-bell {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 28px;
+  height: 28px;
+  cursor: pointer;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cpath d='M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+
+.notif-bell::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 8px;
+  height: 8px;
+  background: #ef4444;
+  border-radius: 50%;
+  border: 1.5px solid #173D2B;
 }
 
 .card-row {
   display: flex;
-  gap: 0.75rem;
+  gap: 0.5rem;
 }
 
 .card {
   flex: 1;
   display: flex;
   flex-direction: column;
-  padding: 0.75rem;
-  background: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 0.6rem;
+  background: #1E4633;
+  border: 1px solid #C87555;
   border-radius: 12px;
 }
 
 .card-title {
   font-size: 0.75rem;
   font-weight: 600;
-  color: #6b7280;
+  color: #fff;
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
@@ -30,45 +61,47 @@
 .card-value {
   font-size: 1.25rem;
   font-weight: 700;
-  color: #111827;
+  color: #fff;
 }
 
 .progress-bar {
   width: 100%;
   height: 8px;
-  background: #e5e7eb;
+  background: rgba(23, 61, 43, 0.2);
   border-radius: 999px;
   overflow: hidden;
 }
 
 .progress-fill {
   height: 100%;
-  background: #e0aa17;
+  background: #C96F4A;
   border-radius: 999px;
   transition: width 0.4s ease;
 }
 
-.progress-label {
+.card .progress-label {
   font-size: 0.65rem;
-  color: #9ca3af;
+  color: rgba(255, 255, 255, 0.7);
+  align-self: unset;
+  margin-top: 0;
 }
 
 .continueLearningCard {
   width: 100%;
-  color: white;
+  color: #fff;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  padding: 1rem;
-  background: rgba(255, 255, 255, 1);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 0.75rem;
+  background: #24553e;
+  border: 1px solid rgba(23, 61, 43, 0.12);
   border-radius: 12px;
 }
 
 .CLC-title {
   font-size: 1.25rem;
   font-weight: 600;
-  color: #6b7280;
+  color: #fff;
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
@@ -95,12 +128,12 @@
   width: 100%;
   height: 120px;
   padding: 1rem;
-  background: #f3f4f6;
-  border: 1px solid #e5e7eb;
+  background: #1E4633;
+  border: 1px solid rgba(23, 61, 43, 0.15);
   border-radius: 10px;
   font-size: 1rem;
   font-weight: 500;
-  color: #111827;
+  color: #fff;
   text-align: center;
 }
 
@@ -108,10 +141,10 @@
   flex-shrink: 0;
   width: 2rem;
   height: 2rem;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.5);
+  background: rgba(23, 61, 43, 0.08);
+  border: 1px solid rgba(23, 61, 43, 0.3);
   border-radius: 50%;
-  color: #0f0f0f;
+  color: #173D2B;
   font-size: 1.25rem;
   line-height: 1;
   cursor: pointer;
@@ -122,7 +155,7 @@
 }
 
 .carousel-btn:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(23, 61, 43, 0.16);
 }
 
 .carousel-btn:disabled {
@@ -131,8 +164,8 @@
 }
 
 .CLC-Choice--active {
-  border: 3px solid #3b82f6;
-  box-shadow: 0 0 8px rgba(59, 130, 246, 0.4);
+  border: 3px solid #C96F4A;
+  box-shadow: 0 0 8px rgba(201, 111, 74, 0.4);
 }
 
 .carousel-controls {
@@ -143,17 +176,17 @@
 
 .carousel-ctrl-btn {
   padding: 0.4rem 1rem;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(23, 61, 43, 0.08);
+  border: 1px solid rgba(23, 61, 43, 0.2);
   border-radius: 8px;
-  color: #f9fafb;
+  color: #173D2B;
   font-size: 0.85rem;
   cursor: pointer;
   transition: background 0.15s;
 }
 
 .carousel-ctrl-btn:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(23, 61, 43, 0.16);
 }
 
 .carousel-ctrl-btn:disabled {
@@ -165,13 +198,16 @@
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  padding: 1rem;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 0.75rem;
+  background: #296448;
+  border: 1px solid rgba(23, 61, 43, 0.12);
+  font-weight: 350;
   border-radius: 12px;
-  color: #f9fafb;
+  color: #fff;
 }
-
+.goalsCard h2 {
+  color: #fff
+}
 .goalCheckBox {
   display: flex;
   align-items: center;
@@ -188,4 +224,83 @@
 
 .goalCheckBox label {
   cursor: pointer;
+  color: #fff;
+}
+
+/* Notification panel */
+.notif-overlay {
+  position: fixed;
+  inset: 0; /*add margin*/
+  z-index: 1000; /*layering: high number = on top*/
+  background: rgba(0, 0, 0, 0.35);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 3.5rem;
+}
+
+.notif-panel {
+  width: 90%;
+  background: #173D2B;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+
+.notif-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.notif-panel-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.notif-close {
+  width: 28px;
+  height: 28px;
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  border-radius: 6px;
+  color: #fff;
+  font-size: 0.9rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.notif-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  color: #f3f4f6;
+  font-size: 0.9rem;
+}
+
+.notif-item:last-child {
+  border-bottom: none;
+}
+
+.notif-item--read {
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.notif-dot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #C96F4A;
+}
+
+.notif-dot--read {
+  background: rgba(255, 255, 255, 0.2);
 }

@@ -11,15 +11,16 @@ const navItems = [
 function Navbar() {
   return (
     <nav className="bottom-nav">
-      {navItems.map(({ to, label, icon }) => (
+      {navItems.map(({ to, icon }) => (
         <NavLink
           key={to}
           to={to}
           end={to === '/'}
           className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}
         >
-          <span className="nav-icon">{icon}</span>
-          <span className="nav-label">{label}</span>
+          <div>
+            <span className="nav-icon">{icon}</span>
+          </div>
         </NavLink>
       ))}
     </nav>

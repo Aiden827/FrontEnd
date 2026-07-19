@@ -3,7 +3,7 @@
   justify-content: space-around;
   align-items: center;
   height: 100px;
-  background: rgba(0, 0, 0, 0.85);
+  background: #1E4633;
   border-top: 1px solid rgba(59, 130, 246, 0.3);
   flex-shrink: 0;
   backdrop-filter: blur(8px);
@@ -27,7 +27,7 @@
 }
 
 .nav-icon {
-  font-size: 1.25rem;
+  font-size: 2rem;
   line-height: 1;
 }
 

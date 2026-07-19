@@ -1,80 +1,109 @@
-﻿import { useState } from 'react'
+﻿import { useState, useEffect } from 'react'
 import './Home.css'
 import { useLesson } from '../../context/LessonContext'
-
-const lessons = ['Lesson 4.1', 'Lesson 4.2', 'Lesson 4.3', 'Lesson 4.4', 'Lesson 4.5']
+import { recallStats } from '../../../api';
+import { jwtDecode } from 'jwt-decode'
 
 function Home() {
-  const streakProgress = (15 / 30) * 100
-  const timeProgress = (0 / 30) * 100
-  const [carouselIndex, setCarouselIndex] = useState(0)
-  const { lessonOn } = useLesson()
+  const [streak, setStreak] = useState(null);
+  const [minutestoday, setMinutesToday] = useState(null);
+  const [lesson_name, setLessonName] = useState(null);
+  const token = localStorage.getItem('token')
+  const username = token ? jwtDecode(token).username : 'user'
+  useEffect(() => { const stats = async () => {
+    try {
+      const data = await recallStats();
+      setStreak(data[0].daysstreak);
+      setMinutesToday(data[0].minutestoday);
+      setLessonName(data[0].lesson_name);
+    } catch {
+      console.error('Trouble Fetching Stats')
+    }
+  } 
+  stats();
+}, [])
 
-  const prev = () => setCarouselIndex(i => Math.max(i - 1, 0))
-  const next = () => setCarouselIndex(i => Math.min(i + 1, lessons.length - 1))
+  const streakProgress = streak ? (streak / 30) * 100 : 0;
+  const [notifOpen, setNotifOpen] = useState(false)
+  const {lessonOn, goals, goalChecked, toggleGoal } = useLesson()
+  const timeProgress = minutestoday ? Math.min((minutestoday / 30) * 100, 100) : 0;
 
-  return (
-    <div className="home">
-      <h1>Home</h1>
-
-      <div className="card-row">
-        <div className="card">
-          <h3 className="card-title">Streak</h3>
-          <h5 className="card-value">15 days</h5>
-          <div className="progress-bar">
-            <div className="progress-fill" style={{ width: `${streakProgress}%` }}></div>
-          </div>
-          <span className="progress-label">15 / 30 days</span>
-        </div>
-        <div className="card">
-          <h3 className="card-title">Time Today</h3>
-          <h5 className="card-value">0 min</h5>
-          <div className="progress-bar">
-            <div className="progress-fill" style={{ width: `${timeProgress}%` }}></div>
-          </div>
-          <span className="progress-label">0 / 30 min</span>
-        </div>
-      </div>
-
-      <div className="continueLearningCard">
-        <h2 className="CLC-title">Continue Learning?</h2>
-        <div className="carousel">
-          <button className="carousel-btn" onClick={prev} disabled={carouselIndex === 0}>‹</button>
-          <div className="carousel-track-wrapper">
-            <div
-              className="carousel-track"
-              style={{ transform: `translateX(calc(-${carouselIndex} * (100% + 0.75rem)))` }}
-            >
-              {lessons.map((lesson, i) => (
-                <div
-                  key={i}
-                  className={`CLC-Choice${lesson === lessonOn ? ' CLC-Choice--active' : ''}`}
-                >
-                  {lesson}
-                </div>
-              ))}
+return (
+    <>
+      {notifOpen && (
+        <div className="notif-overlay" onClick={() => setNotifOpen(false)}>
+          <div className="notif-panel" onClick={e => e.stopPropagation()}>
+            <div className="notif-panel-header">
+              <span className="notif-panel-title">Notifications</span>
+              <button className="notif-close" onClick={() => setNotifOpen(false)}>x</button>
+            </div>
+            <div className="notif-item">
+              <span className="notif-dot" />
+              <span>You're on a {streak}-day streak! Keep it up.</span>
+            </div>
+            <div className="notif-item">
+              <span className="notif-dot" />
+              <span>New lesson available: Lesson 4.5</span>
+            </div>
+            <div className="notif-item notif-item--read">
+              <span className="notif-dot notif-dot--read" />
+              <span>You completed Lesson 4.2 yesterday.</span>
             </div>
           </div>
-          <button className="carousel-btn" onClick={next} disabled={carouselIndex === lessons.length - 1}>›</button>
         </div>
-      </div>
+      )}
 
-      <div className="goalsCard">
-        <h2>Goals for today: </h2>
-        <div className="goalCheckBox">
-          <input type="checkbox" id="goal1" />
-          <label htmlFor="goal1">Complete 3 lessons</label>
+      <div className="home">
+        <div className="notif-bell" onClick={() => setNotifOpen(v => !v)} />
+        <h1>Welcome Back, {username}!</h1>
+
+        <div className="card-row">
+          <div className="card">
+            <h3 className="card-title">Streak</h3>
+            <h5 className="card-value">{streak} days</h5>
+            <div className="progress-bar">
+              <div className="progress-fill" style={{ width: `${streakProgress}%` }} />
+            </div>
+            <span className="progress-label">{streak} / 30 days</span>
+          </div>
+          <div className="card">
+            <h3 className="card-title">Time Today</h3>
+            <h5 className="card-value">{minutestoday} min</h5>
+            <div className="progress-bar">
+              <div className="progress-fill" style={{ width: `${timeProgress}%` }} />
+            </div>
+            <span className="progress-label">{minutestoday} / 30 min</span>
+          </div>
         </div>
-        <div className="goalCheckBox">
-          <input type="checkbox" id="goal2" />
-          <label htmlFor="goal2">Goal 2</label>
+
+        <div className="continueLearningCard">
+          <h2 className="CLC-title">Continue Learning?</h2>
+          <div className="carousel-track-wrapper">
+            <div>{lesson_name}</div>
+          </div>
         </div>
-        <div className="goalCheckBox">
-          <input type="checkbox" id="goal3" />
-          <label htmlFor="goal3">Complete 3 lessons</label>
+
+        <div className="goalsCard">
+          <h2>Goals for today:</h2>
+          {goals.map(goal => (
+            <div key={goal.id} className="goalCheckBox">
+              <input
+                type="checkbox"
+                id={`goal${goal.id}`}
+                checked={goalChecked[goal.id] ?? false}
+                onChange={() => toggleGoal(goal.id)}
+              />
+              <label htmlFor={`goal${goal.id}`}>
+                {goal.type === "Questions" && <p>Answer {goal.amount} Questions Today</p>}
+                {goal.type === "Minutes" && <p> Practice for {goal.amount} Minutes Today</p>}
+                {goal.type === "Days" && <p> Practice {goal.amount} Days in a Row</p>}
+                {goal.type === "Lessons" && <p>Finish {goal.amount} Lessons</p>}
+              </label>
+            </div>
+          ))}
         </div>
       </div>
-    </div>
+    </>
   )
 }
 
