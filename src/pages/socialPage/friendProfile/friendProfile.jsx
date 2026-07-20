@@ -10,6 +10,8 @@ function FriendProfile() {
   const { state: friend } = useLocation()
   const [ friendData, setFriendData ] = useState({ })
   const [ friendsList, setFriendsList ] = useState([])
+  const hasLoaded = useRef(false)
+  const prevListRef = useRef(friendsList)
   const navigate = useNavigate()
 
   useEffect(() => { const loadIn = async() => {
@@ -23,21 +25,27 @@ function FriendProfile() {
     }
   }
     loadIn();
-  })
+  }, [])
 
-  /*useEffect(() => {
-    const timer = setTimeout(() => {
-      if (isInitialRef.current === true ) {
-        isInitialRef.current = false;
-      } else {
-        addFriends
-        });
+  useEffect(() => {
+  if (!hasLoaded.current) return // initial data still loading, skip
+
+  const newEntries = friendsList.filter(id => !prevListRef.current.includes(id))
+  prevListRef.current = friendsList
+
+  if (newEntries.length === 0) return // nothing actually added
+
+  const syncNewFriends = async () => {
+    try {
+      for (const id of newEntries) {
+        await addFriends(id)
       }
-    }, 500);
-    
-    return () => clearTimeout(timer);
-  }, [friendsList]); */
-
+    } catch (err) {
+      console.error(err, 'could not add friend')
+    }
+  }
+  syncNewFriends()
+}, [friendsList])
 
   return (
     <div className="friend-profile-page">
