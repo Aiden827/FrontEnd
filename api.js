@@ -32,7 +32,7 @@ export const recallFriends = () => fetch(`${BASE_URL}/friend/recallFriends`, {
     }
 }).then(res => res.json());
 
-export const addFriends = (data) => fetch(`${BASE_URL}/friend/addFriend`,{
+export const addFriend = (data) => fetch(`${BASE_URL}/friend/addFriend`,{
     method: 'POST',
     headers: { 
         "Content-Type": 'application/json',

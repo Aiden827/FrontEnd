@@ -131,7 +131,6 @@ function Profile() {
           <div className="friends-list-header">Friends</div>
           <div className="friend-search-container">
             <button className="add-friend" onClick={() => setPopup('addFriend')}>Add friend</button>
-            <button className="add-QR" onClick={() => setPopup('myQR')}>My QR</button>
             <input
               className="friend-search-bar"
               type="text"
@@ -182,14 +181,6 @@ function Profile() {
                   </div>
                 ))}
                 <div className="scanning-box">Scan Friend QR</div>
-              </>
-            )}
-
-            {popup === 'myQR' && (
-              <>
-                <h2 className="popup-title">My QR Code</h2>
-                <div className="qr-placeholder">QR</div>
-                <p className="popup-subtitle">Scan to add me as a friend</p>
               </>
             )}
           </div>

@@ -1,7 +1,8 @@
 ﻿import { useState, useEffect, useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useLesson } from '../../../../context/LessonContext'
-import './lessonQs.css'
+import { getQuestions } from '../../../../../api.js'
+import './lessonQs.css' 
 
 const TOTAL_QUESTIONS = 10
 
@@ -11,6 +12,19 @@ function LessonQs() {
   const [currentQ, setCurrentQ] = useState(0)
   const { addTime } = useLesson()
   const startRef = useRef(null)
+
+  useEffect(() => {
+    const loadQuestions = async () => {
+      try {
+        const question = await getQuestions(lesson.lesson_id)
+        console.log('Loaded questions:', question)
+      } catch (error) {
+        console.error('Error loading questions:', error)
+      }
+    }
+
+    loadQuestions()
+  }, [])
 
   useEffect(() => {
     startRef.current = Date.now()
