@@ -57,6 +57,7 @@ function App() {
           <Route path="settings/terms" element={<TermsOfService />} />
           <Route path="settings/goals" element={<DailyGoals />} />
           <Route path="studyPage/pastLesson" element={<PastLessonGuide />} />
+          <Route path="/studyPage/lesson/questions/:lessonId" element={<LessonQs />} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>

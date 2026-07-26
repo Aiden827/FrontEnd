@@ -1,30 +1,40 @@
 ﻿import { useState, useEffect, useRef } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate } from 'react-router-dom'
 import { useLesson } from '../../../../context/LessonContext'
-import { getQuestions } from '../../../../../api.js'
-import './lessonQs.css' 
+import { getQuestions, submitLessonResults, logWrongAnswer } from '../../../../../api.js'
+import './lessonQs.css'
 
-const TOTAL_QUESTIONS = 10
+const MAX_ATTEMPTS = 2
 
 function LessonQs() {
-  const { state: lesson } = useLocation()
+  const { lessonId } = useParams()
   const navigate = useNavigate()
-  const [currentQ, setCurrentQ] = useState(0)
   const { addTime } = useLesson()
   const startRef = useRef(null)
+
+  const [questions, setQuestions] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [currentQ, setCurrentQ] = useState(0)
+
+  const [selectedChoiceId, setSelectedChoiceId] = useState(null)
+  const [status, setStatus] = useState('unanswered') // 'unanswered' | 'incorrect' | 'correct' | 'revealed'
+  const [attemptCount, setAttemptCount] = useState(0)
+  const [triedWrongIds, setTriedWrongIds] = useState(new Set())
+  const [results, setResults] = useState([])
 
   useEffect(() => {
     const loadQuestions = async () => {
       try {
-        const question = await getQuestions(lesson.lesson_id)
-        console.log('Loaded questions:', question)
+        const data = await getQuestions(lessonId)
+        setQuestions(data)
       } catch (error) {
         console.error('Error loading questions:', error)
+      } finally {
+        setLoading(false)
       }
     }
-
     loadQuestions()
-  }, [])
+  }, [lessonId])
 
   useEffect(() => {
     startRef.current = Date.now()
@@ -34,57 +44,161 @@ function LessonQs() {
     }
   }, [addTime])
 
+  useEffect(() => {
+    setSelectedChoiceId(null)
+    setStatus('unanswered')
+    setAttemptCount(0)
+    setTriedWrongIds(new Set())
+  }, [currentQ])
+
+  if (loading) {
+    return (
+      <div className="lessonqs-page">
+        <p>Loading questions...</p>
+      </div>
+    )
+  }
+
+  if (!questions.length) {
+    return (
+      <div className="lessonqs-page">
+        <p>No questions found for this lesson.</p>
+      </div>
+    )
+  }
+
+  const question = questions[currentQ]
+  const totalQuestions = questions.length
+  const isLastQuestion = currentQ === totalQuestions - 1
+  const canAdvance = status === 'correct' || status === 'revealed'
+
+  const handleChoiceClick = (choice) => {
+    if (status === 'correct' || status === 'revealed') return
+    if (triedWrongIds.has(choice.key)) return
+
+    setSelectedChoiceId(choice.key)
+
+    if (choice.isCorrect) {
+      setStatus('correct')
+      setResults((prev) => [
+        ...prev,
+        {
+          questionId: question.id,
+          topic: question.topic,
+          firstTryCorrect: attemptCount === 0,
+          attempts: attemptCount + 1,
+          resolved: 'correct'
+        }
+      ])
+      return
+    }
+
+    const nextAttemptCount = attemptCount + 1
+    setAttemptCount(nextAttemptCount)
+    setTriedWrongIds((prev) => new Set(prev).add(choice.key))
+    logWrongAnswer(question.id, question.topic)
+
+    if (nextAttemptCount >= MAX_ATTEMPTS) {
+      setStatus('revealed')
+      setResults((prev) => [
+        ...prev,
+        {
+          questionId: question.id,
+          topic: question.topic,
+          firstTryCorrect: false,
+          attempts: nextAttemptCount,
+          resolved: 'revealed'
+        }
+      ])
+    } else {
+      setStatus('incorrect')
+    }
+  }
+
+  const handleNext = () => {
+    setCurrentQ((q) => Math.min(totalQuestions - 1, q + 1))
+  }
+
+  const handlePrev = () => {
+    setCurrentQ((q) => Math.max(0, q - 1))
+  }
+
+  const handleFinish = async () => {
+    try {
+      await submitLessonResults(lessonId, results)
+    } catch (error) {
+      console.error('Error submitting lesson results:', error)
+    }
+    navigate('/studyPage/lesson/end', { state: { lessonId, results } })
+  }
+
   return (
-    <div className="lessonqs-page">    
-      <button className="selection-back lessonqs-back" onClick={() => navigate('/studyPage/lesson')}>x</button>
-      <div className="lessonqs-header">
-        <span className="lessonqs-id">{lesson.id}</span>
-        <h1 className="lessonqs-title">{lesson.topic}</h1>
+    <div className="lessonqs-page">
+      <div className="lessonqs-topbar">
+        <button className="selection-back lessonqs-back" onClick={() => navigate('/studyPage/lesson')}>x</button>
+        <div className="lessonqs-chip">Lesson Progress</div>
+      </div>
 
-        <div className="lessonqs-container">
-            <div className="progress-bar">
+      <div className="lessonqs-grid">
+        <section className="lessonqs-card lessonqs-card--header">
+          <span className="lessonqs-id">{lessonId}</span>
+          <h1 className="lessonqs-title">{question.topic}</h1>
+        </section>
+
+        <section className="lessonqs-card lessonqs-card--progress">
+          <div className="progress-bar">
+            <div
+              className="progress-fill"
+              style={{ width: `${(currentQ / totalQuestions) * 100}%` }}
+            />
+          </div>
+          <span className="progress-label">{currentQ + 1} / {totalQuestions}</span>
+        </section>
+
+        <section className="lessonqs-card lessonqs-card--question">
+          <h3 className="question-title">Question {currentQ + 1}</h3>
+          <p className="question-text">{question.text}</p>
+        </section>
+
+        <section className="lessonqs-container lessonqs-card--answers">
+          {question.choices.map((choice) => {
+            const isSelected = choice.key === selectedChoiceId
+            const isRevealedCorrect = status === 'revealed' && choice.isCorrect
+            const isDisabled = triedWrongIds.has(choice.key)
+
+            return (
               <div
-                className="progress-fill"
-                style={{ width: `${(currentQ / TOTAL_QUESTIONS) * 100}%` }}
-              />
-            </div>
-            <span className="progress-label">{currentQ} / {TOTAL_QUESTIONS}</span>
-            <div className="question-card">
-                <h3 className="question-title">Question 1</h3>
-                <p className="question-text">What is the quadratic formula?</p>
-            </div>
-
-            <div className="answer-choice">
-                <h3 className="answer-title">Answer 1</h3>
-            </div>
-            <div className="answer-choice">
-                <h3 className="answer-title">Answer 1</h3>
-            </div>
-            <div className="answer-choice">
-                <h3 className="answer-title">Answer 1</h3>
-            </div>
-            <div className="answer-choice">
-                <h3 className="answer-title">Answer 1</h3>
-            </div>
-
-        </div>
+                key={choice.key}
+                className={`answer-choice${isSelected && choice.isCorrect ? ' answer-choice--correct' : ''}${isSelected && !choice.isCorrect ? ' answer-choice--incorrect' : ''}${isRevealedCorrect ? ' answer-choice--correct' : ''}${isDisabled ? ' answer-choice--disabled' : ''}`}
+                onClick={() => handleChoiceClick(choice)}
+              >
+                <h3 className="answer-title">{choice.text}</h3>
+                {(isSelected || isRevealedCorrect) && choice.explanation && (
+                  <p className="answer-explanation">{choice.explanation}</p>
+                )}
+              </div>
+            )
+          })}
+        </section>
       </div>
 
       <div className="lessonqs-nav">
         <button
           className="lessonqs-nav-btn"
-          onClick={() => setCurrentQ((q) => Math.max(0, q - 1))}
+          onClick={handlePrev}
           disabled={currentQ === 0}
         >&lt;</button>
-        {currentQ === TOTAL_QUESTIONS ? (
+        {isLastQuestion ? (
           <button
             className="lessonqs-nav-btn lessonqs-nav-btn--finish"
-            onClick={() => navigate('/studyPage/lesson/end', { state: lesson })}
+            onClick={handleFinish}
+            disabled={!canAdvance}
           >✓</button>
         ) : (
           <button
             className="lessonqs-nav-btn"
-            onClick={() => setCurrentQ((q) => Math.min(TOTAL_QUESTIONS, q + 1))}
+            onClick={handleNext}
+            disabled={!canAdvance}
           >&gt;</button>
         )}
       </div>

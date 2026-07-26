@@ -148,7 +148,7 @@ export const recallWrong = () => fetch(`${BASE_URL}/wrong/recallWrong`, {
 }).then(res => res.json());
 
 export const addWrong = (data) => fetch(`${BASE_URL}/wrong/addWrong`, {
-    method: 'put',
+    method: 'POST',
     headers: {
         "Content-Type": 'application/json',
         "Authorization": `Bearer ${localStorage.getItem('token')}`
