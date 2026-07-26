@@ -77,7 +77,9 @@ function LessonSelection() {
                   <div
                     key={lesson.lesson_id}
                     className={`timeline-item timeline-item--${status}`}
-                    onClick={() => navigate(`/studyPage/lesson/${encodeURIComponent(lesson.lesson_id)}`, { state: lesson })}
+                    onClick={
+                        () => navigate(`/studyPage/lesson/${encodeURIComponent(lesson.lesson_id)}`, { state: lesson }) 
+                      }
                   >
                     <div className="timeline-node">
                       {status === 'done' && <span className="timeline-check">✓</span>}

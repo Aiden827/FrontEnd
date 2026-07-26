@@ -1,13 +1,14 @@
 ﻿import { useState, useEffect, useRef } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useLocation, useNavigate } from 'react-router-dom'
 import { useLesson } from '../../../../context/LessonContext'
-import { getQuestions, submitLessonResults, logWrongAnswer } from '../../../../../api.js'
+import { getQuestions, getReview, recallWrong, addWrong, increaseWrong, reduceWrong, submitLessonResults } from '../../../../../api.js'
 import './lessonQs.css'
 
 const MAX_ATTEMPTS = 2
 
-function LessonQs() {
+function LessonQs({ mode = 'lesson' }) {
   const { lessonId } = useParams()
+  const { state: locationState } = useLocation()
   const navigate = useNavigate()
   const { addTime } = useLesson()
   const startRef = useRef(null)
@@ -21,20 +22,32 @@ function LessonQs() {
   const [attemptCount, setAttemptCount] = useState(0)
   const [triedWrongIds, setTriedWrongIds] = useState(new Set())
   const [results, setResults] = useState([])
+  const [wrongIdsSeen, setWrongIdsSeen] = useState(new Set())
 
   useEffect(() => {
-    const loadQuestions = async () => {
+    const loadData = async () => {
       try {
-        const data = await getQuestions(lessonId)
-        setQuestions(data)
+        if (mode === 'review') {
+          const lessonIds = locationState?.lessonIds || []
+          const data = await getReview(lessonIds)
+          setQuestions(data)
+          // every review question came from UserWrong already, so wrongIdsSeen isn't needed
+        } else {
+          const [data, recalledRows] = await Promise.all([
+            getQuestions(lessonId),
+            recallWrong()
+          ])
+          setQuestions(data)
+          setWrongIdsSeen(new Set(recalledRows.map((r) => r.question_id)))
+        }
       } catch (error) {
-        console.error('Error loading questions:', error)
+        console.error('Error loading lesson data:', error)
       } finally {
         setLoading(false)
       }
     }
-    loadQuestions()
-  }, [lessonId])
+    loadData()
+  }, [mode, lessonId, locationState])
 
   useEffect(() => {
     startRef.current = Date.now()
@@ -62,7 +75,7 @@ function LessonQs() {
   if (!questions.length) {
     return (
       <div className="lessonqs-page">
-        <p>No questions found for this lesson.</p>
+        <p>No questions found.</p>
       </div>
     )
   }
@@ -72,6 +85,19 @@ function LessonQs() {
   const isLastQuestion = currentQ === totalQuestions - 1
   const canAdvance = status === 'correct' || status === 'revealed'
 
+  const logWrongAnswer = async (questionId, topic) => {
+    try {
+      if (mode === 'review' || wrongIdsSeen.has(questionId)) {
+        await increaseWrong(questionId)
+      } else {
+        await addWrong({ questionId, topic })
+        setWrongIdsSeen((prev) => new Set(prev).add(questionId))
+      }
+    } catch (error) {
+      console.error('Error logging wrong answer:', error)
+    }
+  }
+
   const handleChoiceClick = (choice) => {
     if (status === 'correct' || status === 'revealed') return
     if (triedWrongIds.has(choice.key)) return
@@ -80,6 +106,11 @@ function LessonQs() {
 
     if (choice.isCorrect) {
       setStatus('correct')
+      if (mode === 'review') {
+        reduceWrong(question.topic, question.id).catch((err) =>
+          console.error('Error reducing wrong counter:', err)
+        )
+      }
       setResults((prev) => [
         ...prev,
         {
@@ -136,7 +167,7 @@ function LessonQs() {
     <div className="lessonqs-page">
       <div className="lessonqs-topbar">
         <button className="selection-back lessonqs-back" onClick={() => navigate('/studyPage/lesson')}>x</button>
-        <div className="lessonqs-chip">Lesson Progress</div>
+        <div className="lessonqs-chip">{mode === 'review' ? 'Review Progress' : 'Lesson Progress'}</div>
       </div>
 
       <div className="lessonqs-grid">
@@ -158,6 +189,9 @@ function LessonQs() {
         <section className="lessonqs-card lessonqs-card--question">
           <h3 className="question-title">Question {currentQ + 1}</h3>
           <p className="question-text">{question.text}</p>
+          {mode === 'review' && question.counter != null && (
+            <p className="question-miss-count">Missed {question.counter} time{question.counter === 1 ? '' : 's'}</p>
+          )}
         </section>
 
         <section className="lessonqs-container lessonqs-card--answers">

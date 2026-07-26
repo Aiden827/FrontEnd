@@ -182,10 +182,36 @@ export const getLessons = (unit_id) =>
         headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
     }).then(res => res.json());
 
-export const getQuestions = (lesson_id, limit = 10) =>
-    fetch(`${BASE_URL}/content/getQuestions/${lesson_id}?limit=${limit}`, {
-        headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
-    }).then(res => res.json());
+function shuffle(array) {
+  return array
+    .map((item) => ({ item, sortKey: Math.random() }))
+    .sort((a, b) => a.sortKey - b.sortKey)
+    .map(({ item }) => item)
+}
+
+function normalizeQuestion(row) {
+  const choices = [
+    { key: 'correct', text: row.correct, isCorrect: true,  explanation: row.correctreason },
+    { key: 'wrong1',  text: row.wrong1,  isCorrect: false, explanation: row.wrong1reason },
+    { key: 'wrong2',  text: row.wrong2,  isCorrect: false, explanation: row.wrong2reason },
+    { key: 'wrong3',  text: row.wrong3,  isCorrect: false, explanation: row.wrong3reason },
+  ]
+  return {
+    id: row.question_id,
+    lessonId: row.lesson_id,
+    text: row.question_text,
+    topic: row.topic,
+    counter: row.counter ?? null, // only present on getReview rows, null for lesson rows
+    choices: shuffle(choices)
+  }
+}
+
+export const getQuestions = (lesson_id, limit) =>
+  fetch(`${BASE_URL}/content/getQuestions?lesson_id=${lesson_id}${limit ? `&limit=${limit}` : ''}`, {
+    headers: { "Authorization": `Bearer ${localStorage.getItem('token')}` }
+  })
+    .then(res => res.json())
+    .then(rows => rows.map(normalizeQuestion))
 
 export const getReview = (lessonIds, limit = 10) => {
     const params = lessonIds.map(id => `lesson_ids=${id}`).join('&');
@@ -193,3 +219,25 @@ export const getReview = (lessonIds, limit = 10) => {
         headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
     }).then(res => res.json());
 };
+
+
+
+export const submitLessonResults = (lessonId, results) =>
+  fetch(`${BASE_URL}/lessons/submitLessonResults`, {
+    method: 'POST',
+    headers: {
+      "Content-Type": 'application/json',
+      "Authorization": `Bearer ${localStorage.getItem('token')}`
+    },
+    body: JSON.stringify({ lessonId, results })
+  }).then(res => res.json())
+
+export const submitReviewResults = (results) =>
+  fetch(`${BASE_URL}/lessons/submitReviewResults`, {
+    method: 'POST',
+    headers: {
+      "Content-Type": 'application/json',
+      "Authorization": `Bearer ${localStorage.getItem('token')}`
+    },
+    body: JSON.stringify({ results })
+  }).then(res => res.json())
