@@ -59,7 +59,10 @@ export const recallGoals = () => fetch(`${BASE_URL}/goals/recallGoals`, {
     headers: {
             "Authorization": `Bearer ${localStorage.getItem('token')}`
     }
-}).then(res => res.json());
+}).then(res => {
+    if (!res.ok) throw new Error(`recallGoals failed: ${res.status}`)
+    return res.json()
+});
 
 
 export const createGoals = (data) => fetch(`${BASE_URL}/goals/createGoal`, {
@@ -94,7 +97,10 @@ export const recallStats = () => fetch(`${BASE_URL}/stats/recallStats`, {
     headers: {
         "Authorization": `Bearer ${localStorage.getItem('token')}`
     }
-}).then(res => res.json());
+}).then(res => {
+    if (!res.ok) throw new Error(`recallStats failed: ${res.status}`)
+    return res.json()
+});
 
 export const updateStats = (data) => fetch(`${BASE_URL}/stats/updateStats`, {
     method: 'put',

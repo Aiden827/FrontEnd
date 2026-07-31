@@ -17,7 +17,7 @@ export function LessonProvider({ children }) {
     const loadInGoals = async() => {
       try {
         const data = await recallGoals();
-        setGoals(data);
+        setGoals(Array.isArray(data) ? data : []);
       } catch (err) {
         console.error('Could not load goals:', err)
       }
