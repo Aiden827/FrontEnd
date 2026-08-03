@@ -1,7 +1,7 @@
 ﻿import { useState, useEffect, useRef } from 'react'
 import { useParams, useLocation, useNavigate } from 'react-router-dom'
 import { useLesson } from '../../../../context/LessonContext'
-import { getQuestions, getReview, recallWrong, addWrong, increaseWrong, reduceWrong, submitLessonResults } from '../../../../../api.js'
+import { getQuestions, getReview, recallWrong, addWrong, increaseWrong, reduceWrong, submitLessonResults, submitReviewResults } from '../../../../../api.js'
 import './lessonQs.css'
 
 const MAX_ATTEMPTS = 2
@@ -155,12 +155,15 @@ function LessonQs({ mode = 'lesson' }) {
   }
 
   const handleFinish = async () => {
+    let summary = null
     try {
-      await submitLessonResults(lessonId, results)
+      summary = mode === 'review'
+        ? await submitReviewResults(results)
+        : await submitLessonResults(lessonId, results)
     } catch (error) {
-      console.error('Error submitting lesson results:', error)
+      console.error('Error submitting results:', error)
     }
-    navigate('/studyPage/lesson/end', { state: { lessonId, results } })
+    navigate('/studyPage/lesson/end', { state: { lessonId, mode, results, ...summary } })
   }
 
   return (
