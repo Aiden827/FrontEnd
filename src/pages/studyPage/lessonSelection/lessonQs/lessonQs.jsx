@@ -166,6 +166,15 @@ function LessonQs({ mode = 'lesson' }) {
     navigate('/studyPage/lesson/end', { state: { lessonId, mode, results, ...summary } })
   }
 
+  // Explanations to surface below the answer choices, in a fixed location
+  // regardless of which choice triggered them.
+  const explanationChoices = question.choices.filter((choice) => {
+    if (status === 'revealed') {
+      return choice.key === selectedChoiceId || choice.isCorrect
+    }
+    return choice.key === selectedChoiceId
+  })
+
   return (
     <div className="lessonqs-page">
       <div className="lessonqs-topbar">
@@ -192,6 +201,13 @@ function LessonQs({ mode = 'lesson' }) {
         <section className="lessonqs-card lessonqs-card--question">
           <h3 className="question-title">Question {currentQ + 1}</h3>
           <p className="question-text">{question.text}</p>
+          {question.imgUrl && (
+            <img
+              src={question.imgUrl}
+              alt={`Diagram for question ${currentQ + 1}`}
+              className="question-diagram"
+            />
+          )}
           {mode === 'review' && question.counter != null && (
             <p className="question-miss-count">Missed {question.counter} time{question.counter === 1 ? '' : 's'}</p>
           )}
@@ -210,13 +226,26 @@ function LessonQs({ mode = 'lesson' }) {
                 onClick={() => handleChoiceClick(choice)}
               >
                 <h3 className="answer-title">{choice.text}</h3>
-                {(isSelected || isRevealedCorrect) && choice.explanation && (
-                  <p className="answer-explanation">{choice.explanation}</p>
-                )}
               </div>
             )
           })}
         </section>
+
+        {explanationChoices.length > 0 && (
+          <section className="lessonqs-card lessonqs-card--explanation">
+            {explanationChoices.map((choice) => (
+              <div
+                key={choice.key}
+                className={`explanation-item${choice.isCorrect ? ' explanation-item--correct' : ' explanation-item--incorrect'}`}
+              >
+                <p className="explanation-label">
+                  {choice.isCorrect ? 'Correct' : 'Not quite'}: {choice.text}
+                </p>
+                <p className="answer-explanation">{choice.explanation}</p>
+              </div>
+            ))}
+          </section>
+        )}
       </div>
 
       <div className="lessonqs-nav">
