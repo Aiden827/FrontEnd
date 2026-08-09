@@ -6,6 +6,7 @@
   margin: 0 auto;
   position: relative;
   overflow: hidden;
+  transform: translateZ(0); /* creates containing block so fixed descendants pin to app-shell, not the browser viewport */
 
   /* Light lined-notebook background */
   background-color: #DDEBD4;

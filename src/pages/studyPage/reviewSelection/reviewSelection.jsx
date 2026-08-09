@@ -44,13 +44,15 @@ function ReviewSelection() {
     )
   }
 
-  const handleGo = async () => {
-    try {
-      const questions = await getReview(selected, questionCount)
-      navigate('/studyPage/review/qs', { state: { questions } })
-    } catch (err) {
-      console.error('Error fetching review questions:', err)
-    }
+  const handleGo = () => {
+    if (selected.length === 0) return
+
+    navigate('/studyPage/review/qs', {
+      state: {
+        lessonIds: selected,
+        questionCount,
+      },
+    })
   }
 
   return (
@@ -113,7 +115,7 @@ function ReviewSelection() {
       </div>
 
       <button
-        className={`start-btn${selected.length === 0 ? ' start-btn--disabled' : ''}`}
+        className={`start-btn1${selected.length === 0 ? ' start-btn1--disabled' : ''}`}
         disabled={selected.length === 0}
         onClick={handleGo}
       >

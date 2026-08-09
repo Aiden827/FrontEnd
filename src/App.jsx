@@ -11,8 +11,6 @@ import LessonSelection from './pages/studyPage/lessonSelection/lessonSelection'
 import ReviewSelection from './pages/studyPage/reviewSelection/reviewSelection'
 import LessonQs from './pages/studyPage/lessonSelection/lessonQs/lessonQs'
 import LessonEnd from './pages/studyPage/lessonSelection/lessonEnd/lessonEnd'
-import ReviewQs from './pages/studyPage/reviewSelection/reviewQs/reviewQs'
-import ReviewEnd from './pages/studyPage/reviewSelection/reviewQs/reviewEnd/reviewEnd'
 import EditUsername from './pages/settingsPage/EditUsername'
 import EditEmail from './pages/settingsPage/EditEmail'
 import ChangePassword from './pages/settingsPage/ChangePassword'
@@ -39,11 +37,11 @@ function App() {
           <Route index element={<Home />} />
           <Route path="studyPage" element={<StudyPage />} />
           <Route path="studyPage/lesson" element={<LessonSelection />} />
-          <Route path="studyPage/lesson/:lessonId" element={<LessonQs />} />
-          <Route path="studyPage/lesson/end" element={<LessonEnd />} />
+          <Route path="studyPage/lesson/:lessonId" element={<LessonQs mode="lesson" />} />
+          <Route path="studyPage/lesson/end" element={<LessonEnd mode="lesson" />} />
           <Route path="studyPage/review" element={<ReviewSelection />} />
-          <Route path="studyPage/review/qs" element={<ReviewQs />} />
-          <Route path="studyPage/review/end" element={<ReviewEnd />} />
+          <Route path="studyPage/review/qs" element={<LessonQs mode="review" />} />
+          <Route path="studyPage/review/end" element={<LessonQs mode="review" />} />
           <Route path="friends" element={<Friends />} />
           <Route path="friends/:name" element={<FriendProfile />} />
           <Route path="settings" element={<Settings />} />

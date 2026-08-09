@@ -29,7 +29,8 @@ function LessonQs({ mode = 'lesson' }) {
       try {
         if (mode === 'review') {
           const lessonIds = locationState?.lessonIds || []
-          const data = await getReview(lessonIds)
+          const questionCount = locationState?.questionCount || 10
+          const data = await getReview(lessonIds, questionCount)
           setQuestions(data)
           // every review question came from UserWrong already, so wrongIdsSeen isn't needed
         } else {
@@ -163,7 +164,8 @@ function LessonQs({ mode = 'lesson' }) {
     } catch (error) {
       console.error('Error submitting results:', error)
     }
-    navigate('/studyPage/lesson/end', { state: { lessonId, mode, results, ...summary } })
+    const endPath = mode === 'review' ? '/studyPage/review/end' : '/studyPage/lesson/end'
+    navigate(endPath, { state: { lessonId, mode, results, ...summary } })
   }
 
   // Explanations to surface below the answer choices, in a fixed location
@@ -178,13 +180,16 @@ function LessonQs({ mode = 'lesson' }) {
   return (
     <div className="lessonqs-page">
       <div className="lessonqs-topbar">
-        <button className="selection-back lessonqs-back" onClick={() => navigate('/studyPage/lesson')}>x</button>
+        <button
+          className="selection-back lessonqs-back"
+          onClick={() => navigate(mode === 'review' ? '/studyPage/review' : '/studyPage/lesson')}
+        >x</button>
         <div className="lessonqs-chip">{mode === 'review' ? 'Review Progress' : 'Lesson Progress'}</div>
       </div>
 
       <div className="lessonqs-grid">
         <section className="lessonqs-card lessonqs-card--header">
-          <span className="lessonqs-id">{lessonId}</span>
+          <span className="lessonqs-id">{mode === 'review' ? 'Review Session' : lessonId}</span>
           <h1 className="lessonqs-title">{question.topic}</h1>
         </section>
 
