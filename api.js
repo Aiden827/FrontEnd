@@ -207,7 +207,7 @@ function normalizeQuestion(row) {
     lessonId: row.lesson_id,
     text: row.question_text,
     topic: row.topic,
-    counter: row.counter ?? null, // only present on getReview rows, null for lesson rows
+    counter: row.weight ?? null, // only present on getReview rows, null for lesson rows
     choices: shuffle(choices)
   }
 }
@@ -223,7 +223,8 @@ export const getReview = (lessonIds, limit = 10) => {
     const params = lessonIds.map(id => `lesson_ids=${id}`).join('&');
     return fetch(`${BASE_URL}/content/getReview?${params}&limit=${limit}`, {
         headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
-    }).then(res => res.json());
+    }).then(res => res.json())
+    .then(rows => rows.map(normalizeQuestion));
 };
 
 

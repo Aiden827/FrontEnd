@@ -41,7 +41,7 @@ function App() {
           <Route path="studyPage/lesson/end" element={<LessonEnd mode="lesson" />} />
           <Route path="studyPage/review" element={<ReviewSelection />} />
           <Route path="studyPage/review/qs" element={<LessonQs mode="review" />} />
-          <Route path="studyPage/review/end" element={<LessonQs mode="review" />} />
+          <Route path="studyPage/review/end" element={<LessonEnd mode="review" />} />          
           <Route path="friends" element={<Friends />} />
           <Route path="friends/:name" element={<FriendProfile />} />
           <Route path="settings" element={<Settings />} />

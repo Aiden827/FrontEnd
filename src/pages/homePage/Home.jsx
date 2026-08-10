@@ -1,4 +1,5 @@
 ﻿import { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import './Home.css'
 import { useLesson } from '../../context/LessonContext'
 import { recallStats } from '../../../api';
@@ -33,6 +34,7 @@ function Home() {
   const username = token ? jwtDecode(token).username : 'user'
   const [notifOpen, setNotifOpen] = useState(false)
   const { lessonOn, goals, goalChecked, toggleGoal } = useLesson()
+  const navigate = useNavigate();
 
   useEffect(() => {
     const loadStats = async () => {
@@ -59,6 +61,13 @@ function Home() {
       ? Math.min((current / goal.goal_amnt) * 100, 100)
       : 0
     return { type, hasStat: true, current, progress }
+  }
+
+
+    const handleContinueLearning = () => {
+    console.log('stats:', stats)
+    if (!stats.current_lesson_id) return
+    navigate(`/studyPage/lesson/${stats.current_lesson_id}`)
   }
 
   return (
@@ -90,7 +99,7 @@ function Home() {
         <div className="notif-bell" onClick={() => setNotifOpen(v => !v)} />
         <h1>Welcome Back, {username}!</h1>
 
-        <div className="continueLearningCard">
+        <div className="continueLearningCard" onClick={handleContinueLearning}>
           <h2 className="CLC-title">Continue Learning?</h2>
           <div className="carousel-track-wrapper">
             <div>{stats.lessontitle}</div>

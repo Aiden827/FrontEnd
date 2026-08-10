@@ -1,5 +1,5 @@
 ﻿import { useState, useEffect, useRef } from 'react'
-import { useParams, useLocation, useNavigate } from 'react-router-dom'
+import { useParams, useSearchParams, useNavigate } from 'react-router-dom'
 import { useLesson } from '../../../../context/LessonContext'
 import { getQuestions, getReview, recallWrong, addWrong, increaseWrong, reduceWrong, submitLessonResults, submitReviewResults } from '../../../../../api.js'
 import './lessonQs.css'
@@ -8,7 +8,7 @@ const MAX_ATTEMPTS = 2
 
 function LessonQs({ mode = 'lesson' }) {
   const { lessonId } = useParams()
-  const { state: locationState } = useLocation()
+  const [searchParams] = useSearchParams()
   const navigate = useNavigate()
   const { addTime } = useLesson()
   const startRef = useRef(null)
@@ -24,12 +24,15 @@ function LessonQs({ mode = 'lesson' }) {
   const [results, setResults] = useState([])
   const [wrongIdsSeen, setWrongIdsSeen] = useState(new Set())
 
+  const lessonIdsParam = searchParams.get('lessonIds')
+  const countParam = searchParams.get('count')
+
   useEffect(() => {
     const loadData = async () => {
       try {
         if (mode === 'review') {
-          const lessonIds = locationState?.lessonIds || []
-          const questionCount = locationState?.questionCount || 10
+          const lessonIds = lessonIdsParam?.split(',').map(Number) || []
+          const questionCount = Number(countParam) || 10
           const data = await getReview(lessonIds, questionCount)
           setQuestions(data)
           // every review question came from UserWrong already, so wrongIdsSeen isn't needed
@@ -48,7 +51,7 @@ function LessonQs({ mode = 'lesson' }) {
       }
     }
     loadData()
-  }, [mode, lessonId, locationState])
+  }, [mode, lessonId, lessonIdsParam, countParam])
 
   useEffect(() => {
     startRef.current = Date.now()
@@ -108,7 +111,7 @@ function LessonQs({ mode = 'lesson' }) {
     if (choice.isCorrect) {
       setStatus('correct')
       if (mode === 'review') {
-        reduceWrong(question.topic, question.id).catch((err) =>
+        reduceWrong(question.id).catch((err) =>
           console.error('Error reducing wrong counter:', err)
         )
       }

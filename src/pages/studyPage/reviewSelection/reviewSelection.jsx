@@ -47,12 +47,7 @@ function ReviewSelection() {
   const handleGo = () => {
     if (selected.length === 0) return
 
-    navigate('/studyPage/review/qs', {
-      state: {
-        lessonIds: selected,
-        questionCount,
-      },
-    })
+    navigate(`/studyPage/review/qs?lessonIds=${selected.join(',')}&count=${questionCount}`)
   }
 
   return (
