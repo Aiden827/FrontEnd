@@ -65,7 +65,6 @@ function Home() {
 
 
     const handleContinueLearning = () => {
-    console.log('stats:', stats)
     if (!stats.current_lesson_id) return
     navigate(`/studyPage/lesson/${stats.current_lesson_id}`)
   }

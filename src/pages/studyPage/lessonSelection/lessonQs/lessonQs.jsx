@@ -208,14 +208,17 @@ function LessonQs({ mode = 'lesson' }) {
 
         <section className="lessonqs-card lessonqs-card--question">
           <h3 className="question-title">Question {currentQ + 1}</h3>
-          <p className="question-text">{question.text}</p>
-          {question.imgUrl && (
-            <img
-              src={question.imgUrl}
-              alt={`Diagram for question ${currentQ + 1}`}
-              className="question-diagram"
-            />
+          {question.img_url && (
+            <div className="question-diagram-container">
+              <img
+                src={question.img_url}
+                alt={`Diagram for question ${currentQ + 1}`}
+                className="question-diagram"
+              />
+            </div>
           )}
+          <p> {console.log(question.img_url, question.text) }</p>
+        <p className="question-text">{question.text}</p>
           {mode === 'review' && question.counter != null && (
             <p className="question-miss-count">Missed {question.counter} time{question.counter === 1 ? '' : 's'}</p>
           )}

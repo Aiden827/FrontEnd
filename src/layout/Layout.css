@@ -1,22 +1,16 @@
 .app-shell {
   display: flex;
   flex-direction: column;
-  height: 100dvh;
-  max-width: 480px;
+  min-height: 100dvh;
+  width: min(100%, 1080px);
+  max-width: 1080px;
   margin: 0 auto;
   position: relative;
   overflow: hidden;
   transform: translateZ(0); /* creates containing block so fixed descendants pin to app-shell, not the browser viewport */
 
-  /* Light lined-notebook background */
-  background-color: #DDEBD4;
-  background-image: repeating-linear-gradient(
-    to bottom,
-    transparent,
-    transparent 39px,
-    rgba(0, 0, 0, 0.2) 39px,
-    rgba(0, 0, 0, 0.2) 40px
-  );
+  background-color: #ffffff;
+  background-image: none;
 
   /* Blue phone-frame border */
   box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.3), 0 0 24px rgba(59, 130, 246, 0.2);
@@ -26,5 +20,10 @@
   flex: 1;
   overflow-y: auto;
   padding: 1rem;
+  background: #ffffff;
   color: #06090a;
+}
+
+.page-content > * {
+  background: #ffffff;
 }
