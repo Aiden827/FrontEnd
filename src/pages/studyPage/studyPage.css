@@ -1,7 +1,8 @@
 .studyPage {
   display: flex;
   flex-direction: column;
-  gap: 50px;
+  justify-content: center;
+  align-items: center;
   background: #ffffff;
   color: #111827;
 }
@@ -12,18 +13,21 @@
   color: #000000;
   margin-bottom: 1rem;
 }
+
 .selectionPage-Card {
   cursor: pointer;
-  margin-left: -10px;
+  margin-left: 0px;
+  margin-bottom: 1rem;
   gap: 50px;
-  width: 106.5%;
+  width: 100%;
   height: 140px;
   padding: 0.5rem;
-  background: #1E4633;
+  background: #238c5a;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 12px;
   color: #fff;
   display: flex;
+  flex-direction: row;
   align-items: center;
 }
 
@@ -36,16 +40,30 @@
   text-align: center;
 }
 
+.reviewPage-text {
+  font-size: 1.75rem;
+  font-weight: 400;
+  color: #000000;
+  text-align: right;
+}
+
+.lessonPage-text {
+  font-size: 1.75rem;
+  font-weight: 400;
+  color: #000000;
+  text-align: left;
+}
+
 .lessonPage-content,
 .reviewPage-content {
   display: block;
   width: 50%;
   height: 80%;
   padding: 0.6rem 1rem;
-  background: #1E4633;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #238c5a;
+  border: 1px solid rgba(255, 255, 255, 2);
   border-radius: 8px;
-  font-size: 0.9rem;
+  font-size: 2rem;
   color: #fff;
   text-align: center;
 }
@@ -58,7 +76,7 @@
   width: 100%;
   height: relative;
   padding: 1rem;
-  background: #1E4633;
+  background: #238c5a;
   border-radius: 8px;
 }
 
@@ -82,7 +100,7 @@
   align-items: center;
   gap: 0.75rem;
   padding: 0.75rem 1rem;
-  background: #1E4633;
+  background: #238c5a;
   border: 1px solid #DDEBD4;
   border-radius: 10px;
 }

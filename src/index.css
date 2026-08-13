@@ -14,13 +14,13 @@ body,
 
 body {
   font-family: system-ui, -apple-system, sans-serif;
-  background: #ffffff;
+  background: #F7FAF9;
   color: #111827;
   -webkit-font-smoothing: antialiased;
 }
 
 #root {
-  background: #ffffff;
+  background: #f6faf6;
 }
 
 a {
