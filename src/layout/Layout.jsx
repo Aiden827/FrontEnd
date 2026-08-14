@@ -5,10 +5,10 @@ import './Layout.css'
 function Layout() {
   return (
     <div className="app-shell">
+      <Navbar />
       <main className="page-content">
         <Outlet />
       </main>
-      <Navbar />
     </div>
   )
 }

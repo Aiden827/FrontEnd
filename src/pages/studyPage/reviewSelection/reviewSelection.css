@@ -168,11 +168,11 @@
 
 .start-btn1 {
     position: fixed;
-    bottom: calc(var(--navbar-height, 100px) + 2rem);
+    bottom: calc(var(--navbar-height, 100px));
     left: 50%;
     transform: translateX(-50%);
     width: calc(100% - 2rem);
-    max-width: 480px;
+    max-width: 600px;
     padding: 0.75rem;
     background: #22c55e;
     border: none;
@@ -184,6 +184,7 @@
     transition: background 0.2s ease;
     z-index: 100;
 }
+
 
 .start-btn1--disabled {
     background: #86efac;

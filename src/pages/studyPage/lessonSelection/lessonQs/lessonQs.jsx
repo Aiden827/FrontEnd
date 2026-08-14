@@ -187,16 +187,15 @@ function LessonQs({ mode = 'lesson' }) {
           className="selection-back lessonqs-back"
           onClick={() => navigate(mode === 'review' ? '/studyPage/review' : '/studyPage/lesson')}
         >x</button>
-        <div className="lessonqs-chip">{mode === 'review' ? 'Review Progress' : 'Lesson Progress'}</div>
       </div>
 
       <div className="lessonqs-grid">
-        <section className="lessonqs-card lessonqs-card--header">
+        <section className="lessonqs-c lessonqs-card--header">
           <span className="lessonqs-id">{mode === 'review' ? 'Review Session' : lessonId}</span>
           <h1 className="lessonqs-title">{question.topic}</h1>
         </section>
 
-        <section className="lessonqs-card lessonqs-card--progress">
+        <section className="lessonqs-c lessonqs-card--progress">
           <div className="progress-bar">
             <div
               className="progress-fill"

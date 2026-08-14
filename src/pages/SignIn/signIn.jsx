@@ -40,32 +40,31 @@ function SignIn() {
 
     return (
         <div className="sign-in-page">
-            <h1 className="sign-in-title"> Log In</h1>
-            <div className="sign-in-form">
+            <h1 className="sign-in-title"> MARGINAL</h1>
+
+
+                <h1>Welcome Back! Sign in here</h1>
+                <span onClick={() => setReturning(i => !i)}>{returning === true ? 'First time?' : 'Already have an account?'}</span>
                 <div className="auth-toggle">
                     <button className={`auth-toggle-btn${returning ? ' auth-toggle-btn--active' : ''}`} onClick={() => setReturning(true)}>
-                        Log In
-                    </button>
-                    <button className={`auth-toggle-btn${!returning ? ' auth-toggle-btn--active' : ''}`} onClick={() => setReturning(false)}>
-                        Sign Up
+                        { returning===true ? 'Log In' : 'Sign Up' }
                     </button>
                 </div>
-                <h4 className="form-label">Username/Email</h4>
-                <input type="text" placeholder="Username" value={inputName} onChange={e => setInputName(e.target.value)} />
+                <h4 className="form-label">Username</h4>
+                <input className="input" type="text" placeholder="Username" value={inputName} onChange={e => setInputName(e.target.value)} />
                 <h4 className="form-label">Password</h4>
-                <input type="password" placeholder="Password" value={inputPassword} onChange={e => setInputPassword(e.target.value)} />
+                <input className="input" type="password" placeholder="Password" value={inputPassword} onChange={e => setInputPassword(e.target.value)} />
 
                 {!returning && (
                     <div>
                         <h4 className="form-label">Email:</h4>
-                        <input type="email" placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} />
+                        <input className="input" type="email" placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} />
                     </div>
                 )}
-
+                
                 {error && <p className="form-error">{error}</p>}
 
-                <button onClick={handleSubmit} className="start-btn">Go!</button>
-            </div>
+                <button onClick={handleSubmit} className="start-btn-login">Go!</button>
         </div>
     );
 }

@@ -12,10 +12,13 @@
 }
 
 .sign-in-title {
-    font-size: 1.75rem;
+    font-size: 3rem;
+    margin-top: 4rem;
     font-weight: 700;
     color: #111827;
     margin: 0;
+    text-align: center;
+    margin-bottom: 12.5%;
 }
 
 .sign-in-form {
@@ -28,14 +31,14 @@
     border-radius: 12px;
 }
 
-.sign-in-form input {
+.input {
     padding: 0.75rem;
-    background: rgba(255, 255, 255, 0.12);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.6);
+    border: 1px solid rgba(0, 0, 0, 1);
     border-radius: 8px;
     font-size: 1rem;
     height: 40px;
-    color: #fff;
+    color: #000000;
     margin-bottom: 0.75rem;
 }
 
@@ -47,7 +50,7 @@
 .auth-toggle-btn {
     flex: 1;
     padding: 0.6rem;
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 1);
     border: 1px solid rgba(255, 255, 255, 0.25);
     border-radius: 8px;
     font-size: 0.9rem;
@@ -57,18 +60,10 @@
     transition: background 0.2s, color 0.2s;
 }
 
-.auth-toggle-btn--active {
-    background: rgba(255, 255, 255, 1);
-    border-color: transparent;
-    color: #111827;
-}
-
-.start-btn {
+.start-btn-login {
     position: static;
     display: block;
     width: 100%;
-    margin-top: 1rem;
-    
     padding: 0.75rem;
     background: #22c55e;
     border: none;
@@ -80,12 +75,11 @@
     text-align: center;
     text-decoration: none;
     transition: background 0.2s ease;
-    transform: none;
+    margin-top: 0.75rem;
 }
 
 .form-label {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: 1.25rem;
   font-weight: 600;
-  margin-bottom: 0.25rem;
 }

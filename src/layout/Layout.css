@@ -6,8 +6,7 @@
   max-width: 1080px;
   margin: 0 auto;
   position: relative;
-  overflow: hidden;
-  transform: translateZ(0); /* creates containing block so fixed descendants pin to app-shell, not the browser viewport */
+  overflow: visible;
 
   background-color: #EFEEE7;
   background-image: none;
@@ -20,6 +19,7 @@
   flex: 1;
   overflow-y: auto;
   padding: 1rem;
+  padding-top: 120px;
   background: #EFEEE7;
   color: #06090a;
 }
