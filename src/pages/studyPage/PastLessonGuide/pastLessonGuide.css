@@ -5,7 +5,7 @@
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  background: #ffffff;
+  background: #EFEEE7;
   color: #111827;
 }
 
@@ -30,7 +30,7 @@
 }
 
 .plg-card {
-  background: #fff;
+  background: #EFEEE7;
   border-radius: 12px;
   width: 135%;
   margin-left: -17.5%;

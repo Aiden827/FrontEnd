@@ -58,31 +58,32 @@ function DailyGoals() {
               ))}
             </div>
           )}
+          
           <div className="addGoal" onClick={() => setShowPopup(!showPopup)}>
-            Add Goal
             <h2 className="add-btn">+</h2>
+            Add Goal
           </div>
         </div>
         {goals.map((goal) => (
           <div key={goal.goal_id} className="goal-container">
             <div className="goal-header">
-              <span className="goal-label">{goalTypeMap[goal.goalType]}</span>
+              <span className="goal-label">{`${goal.goal_amnt} ${goalTypeMap[goal.goalType]} a Day`}</span>
               <button className="delete-btn" onClick={() => deleteGoal(goal.goal_id)}>x</button>
             </div>
             <div className="goal-amount-row">
+              {/*<input 
+                type="number" 
+                min="0" 
+                value={goal.goal_amnt} 
+                onChange={(e) => updateGoalAmount(goal.goal_id, e.target.value)}
+                className="goal-number-input"
+              /> */}
               <input 
                 type="range" 
                 min={goalTypeRanges[goal.goalType].min} 
                 max={goalTypeRanges[goal.goalType].max} 
                 value={goal.goal_amnt} 
                 onChange={(e) => updateGoalAmount(goal.goal_id, e.target.value)} 
-              />
-              <input 
-                type="number" 
-                min="0" 
-                value={goal.goal_amnt} 
-                onChange={(e) => updateGoalAmount(goal.goal_id, e.target.value)}
-                className="goal-number-input"
               />
             </div>
           </div>

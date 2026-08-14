@@ -1,8 +1,7 @@
 .addGoal {
     display: flex;
     align-items: center;
-    width: 120%;
-    margin-left: -10%;
+    width: 100%;
     gap: 0.5rem;
     padding: 0.6rem 0.9rem;
     background: #1E4633;
@@ -30,9 +29,9 @@
 .goal-container {
     display: flex;
     flex-direction: column;
+    margin-left: 3%;
     gap: 0.5rem;
-    width: 120%;
-    margin-left: -10%;
+    width: 97%;
     padding: 0.75rem 0.9rem;
     background: #1E4633;
     border-radius: 8px;
@@ -45,6 +44,12 @@
     gap: 0.5rem;
 }
 
+.goal-label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #fff;
+    flex: 1;
+}
 .goal-input {
     flex: 1;
     border: none;
