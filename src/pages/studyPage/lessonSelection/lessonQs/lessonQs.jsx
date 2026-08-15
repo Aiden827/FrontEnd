@@ -1,10 +1,10 @@
 ﻿import { useState, useEffect, useRef } from 'react'
 import { useParams, useSearchParams, useNavigate } from 'react-router-dom'
 import { useLesson } from '../../../../context/LessonContext'
-import { getQuestions, getReview, recallWrong, addWrong, increaseWrong, reduceWrong, submitLessonResults, submitReviewResults } from '../../../../../api.js'
+import { getQuestions, getReview, recallWrong, addWrong, increaseWrong, reduceWrong, submitLessonResults, submitReviewResults, recallStats, updateStats } from '../../../../../api.js'
 import './lessonQs.css'
 
-const MAX_ATTEMPTS = 2
+const MAX_ATTEMPTS = 4
 
 function LessonQs({ mode = 'lesson' }) {
   const { lessonId } = useParams()
@@ -16,11 +16,13 @@ function LessonQs({ mode = 'lesson' }) {
   const [questions, setQuestions] = useState([])
   const [loading, setLoading] = useState(true)
   const [currentQ, setCurrentQ] = useState(0)
+  const [qsDone, setQsDone] = useState(new Set());
 
   const [selectedChoiceId, setSelectedChoiceId] = useState(null)
   const [status, setStatus] = useState('unanswered') // 'unanswered' | 'incorrect' | 'correct' | 'revealed'
   const [attemptCount, setAttemptCount] = useState(0)
   const [triedWrongIds, setTriedWrongIds] = useState(new Set())
+  const [wrongSelectedChoices, setWrongSelectedChoices] = useState(new Set())
   const [results, setResults] = useState([])
   const [wrongIdsSeen, setWrongIdsSeen] = useState(new Set())
 
@@ -66,6 +68,7 @@ function LessonQs({ mode = 'lesson' }) {
     setStatus('unanswered')
     setAttemptCount(0)
     setTriedWrongIds(new Set())
+    setWrongSelectedChoices(new Set())
   }, [currentQ])
 
   if (loading) {
@@ -87,8 +90,7 @@ function LessonQs({ mode = 'lesson' }) {
   const question = questions[currentQ]
   const totalQuestions = questions.length
   const isLastQuestion = currentQ === totalQuestions - 1
-  const canAdvance = status === 'correct' || status === 'revealed'
-
+  const canAdvance = status === 'correct' || status === 'revealed' || qsDone.has(question.id)
   const logWrongAnswer = async (questionId, topic) => {
     try {
       if (mode === 'review' || wrongIdsSeen.has(questionId)) {
@@ -110,6 +112,7 @@ function LessonQs({ mode = 'lesson' }) {
 
     if (choice.isCorrect) {
       setStatus('correct')
+      setQsDone((prev) => new Set(prev).add(question.id))
       if (mode === 'review') {
         reduceWrong(question.id).catch((err) =>
           console.error('Error reducing wrong counter:', err)
@@ -131,6 +134,7 @@ function LessonQs({ mode = 'lesson' }) {
     const nextAttemptCount = attemptCount + 1
     setAttemptCount(nextAttemptCount)
     setTriedWrongIds((prev) => new Set(prev).add(choice.key))
+    setWrongSelectedChoices((prev) => new Set(prev).add(choice.key))
     logWrongAnswer(question.id, question.topic)
 
     if (nextAttemptCount >= MAX_ATTEMPTS) {
@@ -167,6 +171,17 @@ function LessonQs({ mode = 'lesson' }) {
     } catch (error) {
       console.error('Error submitting results:', error)
     }
+
+    if (mode === 'lesson') {
+      try {
+        const statsResponse = await recallStats()
+        const currentLessonId = Number(statsResponse?.[0]?.current_lesson_id ?? lessonId ?? 0)
+        await updateStats({ current_lesson_id: currentLessonId + 1 })
+      } catch (error) {
+        console.error('Error updating lesson progress:', error)
+      }
+    }
+
     const endPath = mode === 'review' ? '/studyPage/review/end' : '/studyPage/lesson/end'
     navigate(endPath, { state: { lessonId, mode, results, ...summary } })
   }
@@ -204,7 +219,6 @@ function LessonQs({ mode = 'lesson' }) {
           </div>
           <span className="progress-label">{currentQ + 1} / {totalQuestions}</span>
         </section>
-
         <section className="lessonqs-card lessonqs-card--question">
           <h3 className="question-title">Question {currentQ + 1}</h3>
           {question.img_url && (
@@ -227,12 +241,13 @@ function LessonQs({ mode = 'lesson' }) {
           {question.choices.map((choice) => {
             const isSelected = choice.key === selectedChoiceId
             const isRevealedCorrect = status === 'revealed' && choice.isCorrect
+            const isWrongSelected = wrongSelectedChoices.has(choice.key)
             const isDisabled = triedWrongIds.has(choice.key)
 
             return (
               <div
                 key={choice.key}
-                className={`answer-choice${isSelected && choice.isCorrect ? ' answer-choice--correct' : ''}${isSelected && !choice.isCorrect ? ' answer-choice--incorrect' : ''}${isRevealedCorrect ? ' answer-choice--correct' : ''}${isDisabled ? ' answer-choice--disabled' : ''}`}
+                className={`answer-choice${isSelected && choice.isCorrect ? ' answer-choice--correct' : ''}${isWrongSelected ? ' answer-choice--incorrect' : ''}${isRevealedCorrect ? ' answer-choice--correct' : ''}${isDisabled ? ' answer-choice--disabled' : ''}`}
                 onClick={() => handleChoiceClick(choice)}
               >
                 <h3 className="answer-title">{choice.text}</h3>

@@ -14,7 +14,7 @@ function LessonEnd() {
       </div>
 
       <div className="lessonEnd-stats-card">
-        <p className="lessonEnd-subtitle">{lesson?.id} — {lesson?.topic}</p>
+        <p className="lessonEnd-subtitle">{lesson?.lessonId ?? lesson?.id} — {lesson?.topic}</p>
         <div className="lessonEnd-stat">
           <span className="lessonEnd-stat-label">Accuracy</span>
           <span className="lessonEnd-stat-value">--%</span>
@@ -31,6 +31,7 @@ function LessonEnd() {
           <span className="lessonEnd-stat-label">Topics to review: </span>
           <span className="lessonEnd-stat-value">--</span>
         </div>
+        <button className="lessonEnd-complete-btn" onClick={() => navigate('/studyPage')}>Complete!</button>
       </div>
 
     </div>

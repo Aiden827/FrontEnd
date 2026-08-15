@@ -97,7 +97,7 @@
 .lessonqs-title {
   font-size: 1.2rem;
   font-weight: 700;
-  color: #ffffff;
+  color: #000;
   margin: 0;
 }
 
@@ -120,14 +120,14 @@
 .progress-bar {
   width: 100%;
   height: 8px;
-  background: rgba(255, 255, 255, 0.15);
+  background: #fff;
   border-radius: 999px;
   overflow: hidden;
 }
 
 .progress-fill {
   height: 100%;
-  background: #ff671b;
+  background: #0f4d3a;
   border-radius: 999px;
   transition: width 0.3s ease;
 }
@@ -135,7 +135,7 @@
 .progress-label {
   font-size: 0.75rem;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(0, 0, 0, 1);
   align-self: flex-end;
 }
 
@@ -158,6 +158,18 @@
   border: 4px solid #ff671b;
 }
 
+.answer-choice--correct {
+  background: rgba(35, 140, 90, 1);
+  border-color: #34d399;
+  box-shadow: 0 0 0 2px #34d399 inset;
+}
+
+.answer-choice--incorrect {
+  background: rgba(18, 41, 30, 0.8);
+  border-color: rgba(255, 255, 255, 0.15);
+  opacity: 0.75;
+  filter: brightness(0.8);
+}
 /*.answer-choice:hover {
   border: 5px solid rgba(30, 70, 51, 0.98);
 } */
@@ -196,10 +208,9 @@
 .lessonqs-nav-btn {
   flex: 1;
   height: 44px;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  border: 1px solid rgba(30, 70, 51, 0.2);
   border-radius: 8px;
-  color: #fff;
+  color: #1E4633;
   font-size: 1.1rem;
   font-weight: 700;
   cursor: pointer;
@@ -207,13 +218,15 @@
 }
 
 .lessonqs-nav-btn:disabled {
-  opacity: 0.3;
+  opacity: 0.5;
+  border: 1px solid rgba(30, 70, 51, 0.4);
+  caret-color: rgba(30, 70, 51, 0.5);
   cursor: not-allowed;
 }
 
 .lessonqs-nav-btn--finish {
-  background: #22c55e;
-  border-color: #22c55e;
+  background: #1E4633;
+  border-color: #1E4633;
   font-size: 1.3rem;
 }
 
