@@ -1,5 +1,6 @@
 ﻿import { useState, useEffect, useRef } from 'react'
 import { useParams, useSearchParams, useNavigate } from 'react-router-dom'
+import { motion } from "motion/react"
 import { useLesson } from '../../../../context/LessonContext'
 import { getQuestions, getReview, recallWrong, addWrong, increaseWrong, reduceWrong, submitLessonResults, submitReviewResults, recallStats, updateStats } from '../../../../../api.js'
 import './lessonQs.css'
@@ -176,7 +177,9 @@ function LessonQs({ mode = 'lesson' }) {
       try {
         const statsResponse = await recallStats()
         const currentLessonId = Number(statsResponse?.[0]?.current_lesson_id ?? lessonId ?? 0)
-        await updateStats({ current_lesson_id: currentLessonId + 1 })
+        if (currentLessonId === lessonId) {
+          await updateStats({ current_lesson_id: currentLessonId + 1 })
+        }
       } catch (error) {
         console.error('Error updating lesson progress:', error)
       }
@@ -274,23 +277,23 @@ function LessonQs({ mode = 'lesson' }) {
       </div>
 
       <div className="lessonqs-nav">
-        <button
+        <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
           className="lessonqs-nav-btn"
           onClick={handlePrev}
           disabled={currentQ === 0}
-        >&lt;</button>
+        >&lt;</motion.button>
         {isLastQuestion ? (
-          <button
+          <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
             className="lessonqs-nav-btn lessonqs-nav-btn--finish"
             onClick={handleFinish}
             disabled={!canAdvance}
-          >✓</button>
+          >✓</motion.button>
         ) : (
-          <button
+          <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
             className="lessonqs-nav-btn"
             onClick={handleNext}
             disabled={!canAdvance}
-          >&gt;</button>
+          >&gt;</motion.button>
         )}
       </div>
     </div>

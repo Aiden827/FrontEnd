@@ -1,3 +1,8 @@
+.addGoal-row {
+    position: relative;
+    width: 100%;
+}
+
 .addGoal {
     display: flex;
     align-items: center;
@@ -99,4 +104,41 @@
     color: #fff;
     min-width: 1.5rem;
     text-align: right;
+}
+
+.goal-popup {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    width: 12%;
+    left: 0;
+    right: 0;
+    background: #2f7052;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.popup-option {
+    padding: 0.75rem 0.9rem;
+    background: none;
+    border: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: left;
+    transition: background-color 0.15s;
+}
+
+.popup-option:last-child {
+    border-bottom: none;
+}
+
+.popup-option:hover {
+    background-color: rgba(255, 255, 255, 0.1);
 }

@@ -36,23 +36,27 @@ function NavIcon({ type }) {
 function Navbar() {
   return (
     <nav className="bottom-nav" aria-label="Main navigation">
-      <div className="nav-logo">
-        <span className="logo-text">MARGINAL ///  </span>
+      <div className="nav-left-section">
+        <div className="nav-logo">
+          <span className="logo-text">MARGINAL</span>
+        </div>
       </div>
-      <div className="nav-items-container">
-        {navItems.map(({ to, icon, label }) => (
-          <NavLink
-            key={to}
-            to={to}
-            end={to === '/'}
-            className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}
-            aria-label={label}
-          >
-            <span className="nav-icon">
-              <NavIcon type={icon} />
-            </span>
-          </NavLink>
-        ))}
+      <div className="nav-right-section">
+        <div className="nav-items-container">
+          {navItems.map(({ to, icon, label }) => (
+            <NavLink
+              key={to}
+              to={to}
+              end={to === '/'}
+              className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}
+              aria-label={label}
+            >
+              <span className="nav-icon">
+                <NavIcon type={icon} />
+              </span>
+            </NavLink>
+          ))}
+        </div>
       </div>
     </nav>
   )

@@ -45,6 +45,10 @@ function DailyGoals() {
       <div className="settings-section">
         <span className="settings-section-label">Your Goals</span>
         <div className="addGoal-row">
+          <div className="addGoal" onClick={() => setShowPopup(!showPopup)}>
+            <h2 className="add-btn">+</h2>
+            Add Goal
+          </div>
           {showPopup && (
             <div className="goal-popup">
               {availableTypes.map(type => (
@@ -58,11 +62,6 @@ function DailyGoals() {
               ))}
             </div>
           )}
-          
-          <div className="addGoal" onClick={() => setShowPopup(!showPopup)}>
-            <h2 className="add-btn">+</h2>
-            Add Goal
-          </div>
         </div>
         {goals.map((goal) => (
           <div key={goal.goal_id} className="goal-container">

@@ -1,4 +1,4 @@
-﻿import { useState, useEffect } from 'react'
+﻿import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import './lessonSelection.css'
 import { getUnits, getLessons, recallStats } from '../../../../api'
@@ -9,6 +9,7 @@ function LessonSelection() {
   const [lessons, setLessons] = useState([])
   const [units, setUnits] = useState([])
   const [collapsed, setCollapsed] = useState(new Set())
+  const currentLessonRef = useRef(null)
 
   useEffect(() => {
     const loadData = async () => {
@@ -36,6 +37,12 @@ function LessonSelection() {
     }
     loadData()
   }, [])
+
+  useEffect(() => {
+    if (lessons.length > 0) {
+      currentLessonRef.current?.scrollIntoView({ behavior: 'auto', block: 'center' })
+    }
+  }, [lessons, lessonOn])
 
   const currentIndex = lessons.findIndex((l) => l.lesson_id === lessonOn)
 
@@ -76,6 +83,7 @@ function LessonSelection() {
                 return (
                   <div
                     key={lesson.lesson_id}
+                    ref={status === 'current' ? currentLessonRef : null}
                     className={`timeline-item timeline-item--${status}`}
                     onClick={
                         () => navigate(`/studyPage/lesson/${encodeURIComponent(lesson.lesson_id)}`, { state: lesson }) 
