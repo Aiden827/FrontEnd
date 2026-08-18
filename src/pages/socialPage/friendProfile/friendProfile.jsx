@@ -67,7 +67,7 @@ function FriendProfile() {
           <span className="fp-stat-value">{friend.lesson}</span>
         </div>
         <div className="fp-btn-row">
-          <button className="add-friend-btn" onClick={() => setFriendsList(prev => [...prev, friend.user_id])}>Add Friend</button>
+          <button className="add-friend-btn" onClick={() => setFriendsList(prev => [...prev, friend.user_id])} disabled={friendsList.includes(friend.user_id)}> {friendsList.includes(friend.user_id) ? 'friend added' : 'Add Friend'}</button>
           <button className="share-fp-btn">Share Profile</button> {/*More complex, needs to send data out of app  */}
         </div>
       </div>

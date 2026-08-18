@@ -108,20 +108,28 @@ function Home() {
         <div className="card-row">
           {goals.map(goal => {
             const { type, hasStat, current, progress } = getGoalProgress(goal)
+            const isComplete = hasStat && current >= goal.goal_amnt
 
             return (
-              <div className="card" key={goal.goal_id}>
+              <div className={`card ${isComplete ? 'card--complete' : ''}`} key={goal.goal_id}>
+                {isComplete && <div className="card-checkmark">✓</div>}
                 <h3 className="card-title">{type}</h3>
                 {hasStat ? (
                   <>
-                    <h5 className="card-value">{current}</h5>
+                    <p className="card-value">{
+                      {
+                       'Questions': `${current} Questions Done Today`,
+                       'Minutes': `${current} Minutes Practiced`,
+                       'Days': `${current}-Day Streak`,
+                      }[type]}
+                    </p>
                     <div className="progress-bar">
                       <div className="progress-fill" style={{ width: `${progress}%` }} />
                     </div>
                     <span className="progress-label">{current} / {goal.goal_amnt}</span>
                   </>
                 ) : (
-                  <span className="progress-label">{goal.goal_amnt} lessons goal</span>
+                  <span className="card-value">Complete {goal.goal_amnt} lessons a day</span>
                 )}
               </div>
             )
