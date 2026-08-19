@@ -56,7 +56,11 @@ function Home() {
     const statField = statFieldMap[type]
     if (!statField) return { type, hasStat: false, current: null, progress: 0 }
 
-    const current = stats[statField] ?? 0
+    let current = stats[statField] ?? 0
+    if (type === 'Minutes') {
+      current = Math.round(Number(current) || 0)
+    }
+
     const progress = goal.goal_amnt
       ? Math.min((current / goal.goal_amnt) * 100, 100)
       : 0

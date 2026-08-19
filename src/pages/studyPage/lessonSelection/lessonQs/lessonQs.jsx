@@ -2,7 +2,7 @@
 import { useParams, useSearchParams, useNavigate } from 'react-router-dom'
 import { motion } from "motion/react"
 import { useLesson } from '../../../../context/LessonContext'
-import { getQuestions, getReview, recallWrong, addWrong, increaseWrong, reduceWrong, submitLessonResults, submitReviewResults, recallStats, updateStats } from '../../../../../api.js'
+import { getQuestions, getReview, recallWrong, addWrong, increaseWrong, reduceWrong, submitLessonResults, submitReviewResults, recallStats, updateStats, completeQuestion } from '../../../../../api.js'
 import './lessonQs.css'
 
 const MAX_ATTEMPTS = 4
@@ -13,6 +13,7 @@ function LessonQs({ mode = 'lesson' }) {
   const navigate = useNavigate()
   const { addTime } = useLesson()
   const startRef = useRef(null)
+  const questionStartRef = useRef(Date.now())
 
   const [questions, setQuestions] = useState([])
   const [loading, setLoading] = useState(true)
@@ -59,7 +60,7 @@ function LessonQs({ mode = 'lesson' }) {
   useEffect(() => {
     startRef.current = Date.now()
     return () => {
-      const elapsed = Math.floor((Date.now() - startRef.current) / 1000)
+      const elapsed = Math.floor(Math.round((Date.now() - startRef.current) / 1000))
       addTime(elapsed)
     }
   }, [addTime])
@@ -70,6 +71,7 @@ function LessonQs({ mode = 'lesson' }) {
     setAttemptCount(0)
     setTriedWrongIds(new Set())
     setWrongSelectedChoices(new Set())
+    questionStartRef.current = Date.now()
   }, [currentQ])
 
   if (loading) {
@@ -114,6 +116,12 @@ function LessonQs({ mode = 'lesson' }) {
     if (choice.isCorrect) {
       setStatus('correct')
       setQsDone((prev) => new Set(prev).add(question.id))
+
+      const secondsSpent = Math.round((Date.now() - questionStartRef.current) / 1000)
+      completeQuestion({ secondsSpent }).catch((err) =>
+        console.error('Error updating stats for completed question:', err)
+      )
+
       if (mode === 'review') {
         reduceWrong(question.id).catch((err) =>
           console.error('Error reducing wrong counter:', err)
@@ -140,6 +148,12 @@ function LessonQs({ mode = 'lesson' }) {
 
     if (nextAttemptCount >= MAX_ATTEMPTS) {
       setStatus('revealed')
+
+      const secondsSpent = Math.round((Date.now() - questionStartRef.current) / 1000)
+      completeQuestion({ secondsSpent }).catch((err) =>
+        console.error('Error updating stats for completed question:', err)
+      )
+
       setResults((prev) => [
         ...prev,
         {

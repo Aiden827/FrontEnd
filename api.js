@@ -111,6 +111,14 @@ export const updateStats = (data) => fetch(`${BASE_URL}/stats/updateStats`, {
     body: JSON.stringify(data),
 }).then(res => res.json());
 
+export const completeQuestion = (data) => fetch(`${BASE_URL}/stats/completeQuestion`, {
+    method: 'post',
+    headers: {
+        "Content-Type": 'application/json',
+        "Authorization": `Bearer ${localStorage.getItem('token')}`
+    },
+    body: JSON.stringify(data),
+}).then(res => res.json());
 
 /* User Settings APIs */
 export const recallSettings = () => fetch(`${BASE_URL}/uSettings/recallSettings`, {
@@ -230,7 +238,7 @@ export const getReview = (lessonIds, limit = 10) => {
 
 
 export const submitLessonResults = (lessonId, results) =>
-  fetch(`${BASE_URL}/lessons/submitLessonResults`, {
+  fetch(`${BASE_URL}/content/submitLessonResults`, {
     method: 'POST',
     headers: {
       "Content-Type": 'application/json',
@@ -240,7 +248,7 @@ export const submitLessonResults = (lessonId, results) =>
   }).then(res => res.json())
 
 export const submitReviewResults = (results) =>
-  fetch(`${BASE_URL}/lessons/submitReviewResults`, {
+  fetch(`${BASE_URL}/content/submitReviewResults`, {
     method: 'POST',
     headers: {
       "Content-Type": 'application/json',

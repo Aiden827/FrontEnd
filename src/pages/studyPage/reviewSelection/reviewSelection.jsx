@@ -59,7 +59,7 @@ function ReviewSelection() {
         <input
           type="range"
           className="question-slider"
-          min={10}
+          min={1}
           max={100}
           value={questionCount}
           onChange={e => setQuestionCount(Number(e.target.value))}
