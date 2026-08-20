@@ -97,14 +97,6 @@ function Personalization({ showBackButton = true, title = 'Personalization' }) {
       </div>
 
       <div className="settings-section">
-        <div className="settings-group">
-          <div className="settings-row settings-row--chevron" onClick={() => navigate('/settings/progress')}>
-            <span className="settings-row-label">Past Progress</span>
-          </div>
-        </div>
-      </div>
-
-      <div className="settings-section">
         <span className="settings-section-label">About</span>
         <div className="settings-group">
           <div className="settings-row settings-row--chevron" onClick={() => navigate('/settings/privacy')}>

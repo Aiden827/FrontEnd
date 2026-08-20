@@ -66,7 +66,11 @@ function DailyGoals() {
         {goals.map((goal) => (
           <div key={goal.goal_id} className="goal-container">
             <div className="goal-header">
-              <span className="goal-label">{`${goal.goal_amnt} ${goalTypeMap[goal.goalType]} a Day`}</span>
+              <span className="goal-label">
+                {goal.goalType === 4
+                  ? `${goal.goal_amnt} ${goalTypeMap[goal.goalType]} Streak`
+                  : `${goal.goal_amnt} ${goalTypeMap[goal.goalType]} a Day`}
+              </span>
               <button className="delete-btn" onClick={() => deleteGoal(goal.goal_id)}>x</button>
             </div>
             <div className="goal-amount-row">

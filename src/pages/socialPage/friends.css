@@ -54,12 +54,12 @@
   align-items: flex-end;
   justify-content: center;
   gap: 0.25rem;
-  width: 80%;
+  width: 100%;
   flex: 1;
 }
 
 .rank {
-  flex: 1;
+  flex: 1 1 0;
   display: flex;
   flex-direction: column;
   align-items: center;

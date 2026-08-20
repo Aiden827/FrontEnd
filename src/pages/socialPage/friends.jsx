@@ -92,27 +92,33 @@ function Profile() {
             </button>
           </div>
           <div className="podium">
-            {sortedList[1] && (
-              <div className="rank second-rank">
-                <span className="rank-number">2</span>
-                <p className="rank-username">{sortedList[1].username}</p>
-                <p className="rank-stat">{tab === 'streak' ? sortedList[1].daysstreak : sortedList[1].questionsdone}</p>
-              </div>
-            )}
-            {sortedList[0] && (
-              <div className="rank first-rank">
-                <span className="rank-number">1</span>
-                <p className="rank-username">{sortedList[0].username}</p>
-                <p className="rank-stat">{tab === 'streak' ? sortedList[0].daysstreak : sortedList[0].questionsdone}</p>
-              </div>
-            )}
-            {sortedList[2] && (
-              <div className="rank third-rank">
-                <span className="rank-number">3</span>
-                <p className="rank-username">{sortedList[2].username}</p>
-                <p className="rank-stat">{tab === 'streak' ? sortedList[2].daysstreak : sortedList[2].questionsdone}</p>
-              </div>
-            )}
+            <div className="rank second-rank">
+              <span className="rank-number">2</span>
+              {sortedList[1] && (tab === 'streak' ? sortedList[1].daysstreak : sortedList[1].questionsdone) > 0 && (
+                <>
+                  <p className="rank-username">{sortedList[1].username}</p>
+                    <p className="rank-amount">{tab === 'streak' ? sortedList[1].daysstreak : sortedList[1].questionsdone}</p>
+                </>
+              )}
+            </div>
+            <div className="rank first-rank">
+              <span className="rank-number">1</span>
+              {sortedList[0] && (tab === 'streak' ? sortedList[0].daysstreak : sortedList[0].questionsdone) > 0 && (
+                <>
+                  <p className="rank-username">{sortedList[0].username}</p>
+                    <p className="rank-amount">{tab === 'streak' ? sortedList[0].daysstreak : sortedList[0].questionsdone}</p>
+                </>
+              )}
+            </div>
+            <div className="rank third-rank">
+              <span className="rank-number">3</span>
+              {sortedList[2] && (tab === 'streak' ?  sortedList[2].daysstreak : sortedList[2].questionsdone) > 0 && (
+                <>
+                  <p className="rank-username">{sortedList[2].username}</p>
+                    <p className="rank-amount">{tab === 'streak' ?  sortedList[2].daysstreak : sortedList[2].questionsdone}</p>
+                </>
+              )}
+            </div>
           </div>
         </div>
 
