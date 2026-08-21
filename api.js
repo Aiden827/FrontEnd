@@ -256,3 +256,31 @@ export const submitReviewResults = (results) =>
     },
     body: JSON.stringify({ results })
   }).then(res => res.json())
+
+
+
+export const getNotifs = () => 
+  fetch(`${BASE_URL}/notifs/recallNotifs`, {
+    headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+  }).then(res => res.json())
+
+export const updateNotifs = (notifId, isRead) => 
+  fetch(`${BASE_URL}/notifs/updateNotifs`, {
+    method: 'PUT',
+    headers: {
+      "Content-Type": 'application/json',
+      "Authorization": `Bearer ${localStorage.getItem('token')}`
+    },
+    body: JSON.stringify({ notifId, isRead })
+  }).then(res => res.json())
+
+export const createNotif = (type, message) => {
+  return fetch(`${BASE_URL}/notifs/createNotif`, {
+    method: 'POST',
+    headers: {
+      "Content-Type": 'application/json',
+      "Authorization": `Bearer ${localStorage.getItem('token')}`
+    },
+    body: JSON.stringify({ type, message })
+  }).then(res => res.json())
+}

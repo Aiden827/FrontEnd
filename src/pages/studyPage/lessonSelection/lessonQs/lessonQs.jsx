@@ -191,7 +191,7 @@ function LessonQs({ mode = 'lesson' }) {
       try {
         const statsResponse = await recallStats()
         const currentLessonId = Number(statsResponse?.[0]?.current_lesson_id ?? lessonId ?? 0)
-        if (currentLessonId === lessonId) {
+        if (currentLessonId === Number(lessonId)) {
           await updateStats({ current_lesson_id: currentLessonId + 1 })
         }
       } catch (error) {

@@ -2,7 +2,7 @@
 import { useNavigate } from 'react-router-dom'
 import './Home.css'
 import { useLesson } from '../../context/LessonContext'
-import { recallStats } from '../../../api';
+import { recallStats, getNotifs, updateNotifs } from '../../../api';
 import { jwtDecode } from 'jwt-decode'
 
 const goalTypeMap = {
@@ -12,9 +12,6 @@ const goalTypeMap = {
   4: 'Days'
 }
 
-// Maps a goal's display type to the matching field in recallStats()'s response.
-// Lessons is intentionally left out for now — no backend support yet for
-// "progress since goal creation" (see start_lesson_id discussion).
 const statFieldMap = {
   Questions: 'questionsdone',
   Minutes: 'minutestoday',
@@ -30,9 +27,10 @@ const goalLabelMap = {
 
 function Home() {
   const [stats, setStats] = useState({});
+  const [notifOpen, setNotifOpen] = useState(false)
+  const [notifs, setNotifs] = useState([])
   const token = localStorage.getItem('token')
   const username = token ? jwtDecode(token).username : 'user'
-  const [notifOpen, setNotifOpen] = useState(false)
   const { lessonOn, goals, goalChecked, toggleGoal } = useLesson()
   const navigate = useNavigate();
 
@@ -48,9 +46,40 @@ function Home() {
     loadStats();
   }, [])
 
-  // Shared progress calculation, reused by both the summary cards and the
-  // goal rows below. hasStat is false for types without a backing stat field
-  // (currently just Lessons) so callers can skip the progress bar for those.
+  // Fetch notifs on mount for unread badge count
+  useEffect(() => {
+    const loadNotifs = async () => {
+      try {
+        const data = await getNotifs()
+        setNotifs(Array.isArray(data) ? data : [])
+      } catch {
+        console.error('Trouble fetching notifications')
+      }
+    }
+    loadNotifs()
+  }, [])
+
+  const handleOpenNotifs = async () => {
+    setNotifOpen(v => !v)
+    if (!notifOpen) {
+      try {
+        const data = await getNotifs()
+        setNotifs(Array.isArray(data) ? data : [])
+        // Mark all as read if any are unread
+        const hasUnread = data.some(n => n.isread === null)
+        if (hasUnread) {
+          await updateNotifs()
+          // Locally mark all as read so UI updates without a second fetch
+          setNotifs(prev => prev.map(n => ({ ...n, isread: new Date().toISOString() })))
+        }
+      } catch {
+        console.error('Trouble updating notifications')
+      }
+    }
+  }
+
+  const unreadCount = notifs.filter(n => n.isread === null).length
+
   const getGoalProgress = (goal) => {
     const type = goalTypeMap[goal.goalType]
     const statField = statFieldMap[type]
@@ -67,8 +96,7 @@ function Home() {
     return { type, hasStat: true, current, progress }
   }
 
-
-    const handleContinueLearning = () => {
+  const handleContinueLearning = () => {
     if (!stats.current_lesson_id) return
     navigate(`/studyPage/lesson/${stats.current_lesson_id}`)
   }
@@ -82,24 +110,34 @@ function Home() {
               <span className="notif-panel-title">Notifications</span>
               <button className="notif-close" onClick={() => setNotifOpen(false)}>x</button>
             </div>
-            <div className="notif-item">
-              <span className="notif-dot" />
-              <span>You're on a {stats.daysstreak}-day streak! Keep it up.</span>
-            </div>
-            <div className="notif-item">
-              <span className="notif-dot" />
-              <span>New lesson available: Lesson 4.5</span>
-            </div>
-            <div className="notif-item notif-item--read">
-              <span className="notif-dot notif-dot--read" />
-              <span>You completed Lesson 4.2 yesterday.</span>
-            </div>
+            {notifs.length === 0 ? (
+              <p className="notif-empty">No notifications yet.</p>
+            ) : (
+              notifs.map(n => (
+                <div
+                  key={n.notif_id}
+                  className={`notif-item notif-item--${n.type} ${n.isread ? 'notif-item--read' : 'notif-item--unread'}`}
+                >
+                  <span className={`notif-dot ${n.isread ? 'notif-dot--read' : ''}`} />
+                  <div className="notif-content">
+                    <span>{n.content}</span>
+                    <span className="notif-time">
+                      {new Date(n.created_at).toLocaleDateString()}
+                    </span>
+                  </div>
+                </div>
+              ))
+            )}
           </div>
         </div>
       )}
 
       <div className="home">
-        <div className="notif-bell" onClick={() => setNotifOpen(v => !v)} />
+        <div className="notif-bell" onClick={handleOpenNotifs}>
+          {unreadCount > 0 && (
+            <span className="notif-badge">{unreadCount}</span>
+          )}
+        </div>
         <h1>Welcome Back, {username}!</h1>
 
         <div className="continueLearningCard" onClick={handleContinueLearning}>
@@ -122,9 +160,9 @@ function Home() {
                   <>
                     <p className="card-value">{
                       {
-                       'Questions': `${current} Questions Done Today`,
-                       'Minutes': `${current} Minutes Practiced`,
-                       'Days': `${current}-Day Streak`,
+                        'Questions': `${current} Questions Done Today`,
+                        'Minutes': `${current} Minutes Practiced`,
+                        'Days': `${current}-Day Streak`,
                       }[type]}
                     </p>
                     <div className="progress-bar">
@@ -141,7 +179,7 @@ function Home() {
         </div>
       </div>
     </>
-  ) 
+  )
 }
 
 export default Home
