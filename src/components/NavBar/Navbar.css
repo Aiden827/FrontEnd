@@ -17,8 +17,7 @@
   background: #1b6b44;
   display: flex;
   align-items: center;
-  justify-content: flex-start;
-  padding-left: 3rem;
+  justify-content: center;
   clip-path: polygon(0 0, calc(100% - 1rem) 0, 100% 100%, 0 100%);
   position: relative;
   margin-right: -2rem;
@@ -27,12 +26,13 @@
 }
 
 .nav-right-section {
-  flex: 0 0 70%;
+  flex: 1 1 0;
+  min-width: 0;
   background: #238c5a;
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  padding-right: 2rem;
+  padding-right: clamp(0.25rem, 2vw, 2rem);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
   backdrop-filter: blur(8px);
@@ -49,9 +49,9 @@
 }
 
 .logo-text {
-  font-size: 2rem;
+  font-size: clamp(1rem, 3.2vw, 3rem);
   font-weight: 300;
-  letter-spacing: 0.2em;
+  letter-spacing: clamp(0.05em, 0.35vw, 0.2em);
   color: #fff;
   text-transform: uppercase;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif;
@@ -63,15 +63,16 @@
   align-items: center;
   gap: calc(8px + 0.4rem);
   flex: 1;
-  padding-right: 1rem;
+  min-width: 0;
 }
 
 .nav-icon-text {
-  font-size: 0.8rem;
+  font-size: clamp(0.6rem, 1.4vw, 1.2rem);
   font-weight: 600;
   color: #ffffff;
   text-align: center;
-  padding: 0.4rem 0.6rem;
+  padding: clamp(0.4rem, 3.2vw, 0.1rem) 0.6rem;
+  white-space: nowrap;
 }
 
 
@@ -82,12 +83,13 @@
   justify-content: center;
   text-decoration: none;
   color: #ffffff;
-  width: 56px;
+  flex: 1 1 0;
+  min-width: 0;
+  width: auto;
+  max-width: 56px;
   height: 56px;
   border-radius: 18px;
   transition: color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
-  transform: scale(1.2);
-
 }
 
 .nav-item:hover {
