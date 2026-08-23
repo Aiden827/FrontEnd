@@ -82,6 +82,18 @@ function Home() {
 
   const getGoalProgress = (goal) => {
     const type = goalTypeMap[goal.goalType]
+
+    // Lessons is computed (current_lesson_id - lessonanchor), not a direct stat field
+    if (type === 'Lessons') {
+      const currentLessonId = stats.current_lesson_id ?? 0
+      const lessonanchor = stats.lessonanchor ?? 0
+      const current = Math.max(currentLessonId - lessonanchor, 0)
+      const progress = goal.goal_amnt
+        ? Math.min((current / goal.goal_amnt) * 100, 100)
+        : 0
+      return { type, hasStat: true, current, progress }
+    }
+
     const statField = statFieldMap[type]
     if (!statField) return { type, hasStat: false, current: null, progress: 0 }
 
@@ -163,6 +175,7 @@ function Home() {
                         'Questions': `${current} Questions Done Today`,
                         'Minutes': `${current} Minutes Practiced`,
                         'Days': `${current}-Day Streak`,
+                        'Lessons': `${current} Lessons Completed`
                       }[type]}
                     </p>
                     <div className="progress-bar">
@@ -171,7 +184,7 @@ function Home() {
                     <span className="progress-label">{current} / {goal.goal_amnt}</span>
                   </>
                 ) : (
-                  <span className="card-value">Complete {goal.goal_amnt} lessons a day</span>
+                  <span className="card-value">cannot be retrieved</span>
                 )}
               </div>
             )

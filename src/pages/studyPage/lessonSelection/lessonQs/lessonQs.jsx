@@ -2,7 +2,7 @@
 import { useParams, useSearchParams, useNavigate } from 'react-router-dom'
 import { motion } from "motion/react"
 import { useLesson } from '../../../../context/LessonContext'
-import { getQuestions, getReview, recallWrong, addWrong, increaseWrong, reduceWrong, submitLessonResults, submitReviewResults, recallStats, updateStats, completeQuestion } from '../../../../../api.js'
+import { getQuestions, getReview, recallWrong, addWrong, increaseWrong, reduceWrong, submitLessonResults, submitReviewResults, recallStats, completeQuestion } from '../../../../../api.js'
 import './lessonQs.css'
 
 const MAX_ATTEMPTS = 4
@@ -186,22 +186,6 @@ function LessonQs({ mode = 'lesson' }) {
     } catch (error) {
       console.error('Error submitting results:', error)
     }
-
-    if (mode === 'lesson') {
-      try {
-        const statsResponse = await recallStats()
-        const currentLessonId = Number(statsResponse?.[0]?.current_lesson_id ?? lessonId ?? 0)
-        if (currentLessonId === Number(lessonId)) {
-          await updateStats({ current_lesson_id: currentLessonId + 1 })
-        }
-      } catch (error) {
-        console.error('Error updating lesson progress:', error)
-      }
-    }
-
-    const endPath = mode === 'review' ? '/studyPage/review/end' : '/studyPage/lesson/end'
-    navigate(endPath, { state: { lessonId, mode, results, ...summary } })
-  }
 
   // Explanations to surface below the answer choices, in a fixed location
   // regardless of which choice triggered them.
