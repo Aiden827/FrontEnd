@@ -2,7 +2,7 @@
 import { useParams, useSearchParams, useNavigate } from 'react-router-dom'
 import { motion } from "motion/react"
 import { useLesson } from '../../../../context/LessonContext'
-import { getQuestions, getReview, recallWrong, addWrong, increaseWrong, reduceWrong, submitLessonResults, submitReviewResults, recallStats, completeQuestion } from '../../../../../api.js'
+import { getQuestions, getReview, recallWrong, addWrong, increaseWrong, reduceWrong, submitLessonResults, submitReviewResults, recallStats, completeQuestion, updateStats } from '../../../../../api.js'
 import './lessonQs.css'
 
 const MAX_ATTEMPTS = 4
@@ -177,8 +177,9 @@ function LessonQs({ mode = 'lesson' }) {
     setCurrentQ((q) => Math.max(0, q - 1))
   }
 
-  const handleFinish = async () => {
+const handleFinish = async () => {
     let summary = null
+    const timeSpentSeconds = Math.round((Date.now() - startRef.current) / 1000)
     try {
       summary = mode === 'review'
         ? await submitReviewResults(results)
@@ -186,6 +187,22 @@ function LessonQs({ mode = 'lesson' }) {
     } catch (error) {
       console.error('Error submitting results:', error)
     }
+
+    if (mode === 'lesson') {
+      try {
+        const statsResponse = await recallStats()
+        const currentLessonId = Number(statsResponse?.[0]?.current_lesson_id ?? lessonId ?? 0)
+        if (currentLessonId === Number(lessonId)) {
+          await updateStats({ current_lesson_id: currentLessonId + 1 })
+        }
+      } catch (error) {
+        console.error('Error updating lesson progress:', error)
+      }
+    }
+
+    const endPath = mode === 'review' ? '/studyPage/review/end' : '/studyPage/lesson/end'
+    navigate(endPath, { state: { lessonId, mode, results, timeSpentSeconds, ...summary } })
+}
 
   // Explanations to surface below the answer choices, in a fixed location
   // regardless of which choice triggered them.
@@ -231,8 +248,7 @@ function LessonQs({ mode = 'lesson' }) {
               />
             </div>
           )}
-          <p> {console.log(question.img_url, question.text) }</p>
-        <p className="question-text">{question.text}</p>
+          <p className="question-text">{question.text}</p>
           {mode === 'review' && question.counter != null && (
             <p className="question-miss-count">Missed {question.counter} time{question.counter === 1 ? '' : 's'}</p>
           )}
