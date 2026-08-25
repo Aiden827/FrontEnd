@@ -80,6 +80,31 @@
   color: rgba(17, 24, 39, 0.7);
 }
 
+.review-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.select-all-btn {
+  margin-left: auto;
+  padding: 0.45rem 0.8rem;
+  background: #238c5a;
+  border: 1px solid rgba(17, 24, 39, 0.2);
+  border-radius: 6px;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.unit-checkbox {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  accent-color: #22c55e;
+  cursor: pointer;
+}
+
 .selection-list {
     list-style: none;
     padding: 0;

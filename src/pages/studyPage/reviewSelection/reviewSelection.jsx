@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import './reviewSelection.css'
-import { getUnits, getLessons, getReview } from '../../../../api'
+import { getUnits, getLessons } from '../../../../api'
 
 function ReviewSelection() {
   const navigate = useNavigate()
@@ -44,6 +44,20 @@ function ReviewSelection() {
     )
   }
 
+  const toggleUnit = (unitLessons) => {
+    const unitLessonIds = unitLessons.map(lesson => lesson.lesson_id)
+    setSelected(prev => {
+      const unitIsSelected = unitLessonIds.every(id => prev.includes(id))
+      return unitIsSelected
+        ? prev.filter(id => !unitLessonIds.includes(id))
+        : [...new Set([...prev, ...unitLessonIds])]
+    })
+  }
+
+  const selectAll = () => {
+    setSelected(lessons.map(lesson => lesson.lesson_id))
+  }
+
   const handleGo = () => {
     if (selected.length === 0) return
 
@@ -65,16 +79,33 @@ function ReviewSelection() {
           onChange={e => setQuestionCount(Number(e.target.value))}
         />
         <span className="question-count">{questionCount} question{questionCount !== 1 ? 's' : ''}</span>
+        <button className="select-all-btn" type="button" onClick={selectAll}>All</button>
       </div>
 
       <div className="timeline">
         {units.map(unit => {
           const unitLessons = lessons.filter(l => l.unit_id === unit.unit_id)
           const isCollapsed = collapsed.has(unit.unit_id)
+          const unitLessonIds = unitLessons.map(lesson => lesson.lesson_id)
+          const selectedUnitLessons = unitLessonIds.filter(id => selected.includes(id))
+          const isUnitSelected = unitLessonIds.length > 0 && selectedUnitLessons.length === unitLessonIds.length
 
           return (
             <div key={`unit-${unit.unit_id}`} className="timeline-unit-group">
               <div className="timeline-unit-header" onClick={() => toggleCollapse(unit.unit_id)}>
+                <input
+                  type="checkbox"
+                  className="unit-checkbox"
+                  checked={isUnitSelected}
+                  ref={checkbox => {
+                    if (checkbox) {
+                      checkbox.indeterminate = selectedUnitLessons.length > 0 && !isUnitSelected
+                    }
+                  }}
+                  onChange={() => toggleUnit(unitLessons)}
+                  onClick={e => e.stopPropagation()}
+                  aria-label={`Select all lessons in ${unit.unit_title}`}
+                />
                 <span className="timeline-unit-label">{unit.unit_title}</span>
                 <span className="timeline-unit-topic">{unit.topic}</span>
                 <span className={`timeline-unit-chevron${isCollapsed ? ' timeline-unit-chevron--collapsed' : ''}`} />
