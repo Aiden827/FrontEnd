@@ -284,3 +284,23 @@ export const createNotif = (type, message) => {
     body: JSON.stringify({ type, message })
   }).then(res => res.json())
 }
+
+export const sendFriendRequest = (friendId) =>
+    fetch(`${BASE_URL}/friend/sendFriendRequest`, {
+        method: 'POST',
+        headers: {
+            "Content-Type": 'application/json',
+            "Authorization": `Bearer ${localStorage.getItem('token')}`
+        },
+        body: JSON.stringify({ friend_id: friendId })
+    }).then(res => res.json())
+
+export const respondFriendRequest = (notifId, action) =>
+    fetch(`${BASE_URL}/friend/respondFriendRequest`, {
+        method: 'POST',
+        headers: {
+            "Content-Type": 'application/json',
+            "Authorization": `Bearer ${localStorage.getItem('token')}`
+        },
+        body: JSON.stringify({ notif_id: notifId, action })
+    }).then(res => res.json())

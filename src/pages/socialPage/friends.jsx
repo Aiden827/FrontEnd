@@ -149,7 +149,10 @@ function Profile() {
             <div
               key={i}
               className="friend-row"
-              onClick={() => navigate(`/friends/${friend.username}`, { state: friend })}
+              onClick={() => {
+                const stats = friendData.find(f => f.friend_id === friend.friend_id) ?? {}
+                navigate(`/friends/${friend.username}`, { state: { ...friend, ...stats, isFriend: true } })
+              }}
             >
               {friend.username}
             </div>
@@ -180,7 +183,7 @@ function Profile() {
                       setPopup(null)
                       setSearchQuery('')
                       setSearchResults([])
-                      navigate(`/friends/${user.username}`, { state: user })
+                      navigate(`/friends/${user.username}`, { state: { ...user, isFriend: friendIds.has(user.user_id) } })
                     }}
                   >
                     {user.username}

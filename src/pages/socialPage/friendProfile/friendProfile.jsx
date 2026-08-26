@@ -1,73 +1,59 @@
-﻿import { useState, useEffect, useRef } from 'react'
+﻿import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import './friendProfile.css'
-import { recallFriends, friendStats, addFriend } from '../../../../api'
+import { sendFriendRequest } from '../../../../api'
 
 function FriendProfile() {
   const { state: friend } = useLocation()
-  const [ friendData, setFriendData ] = useState({ })
-  const [ friendsList, setFriendsList ] = useState([])
+  const [ requestState, setRequestState ] = useState(friend?.isFriend ? 'friends' : 'idle') // 'idle' | 'sent' | 'friends' | 'error'
+  const [ errorMsg, setErrorMsg ] = useState('')
   const navigate = useNavigate()
 
-  const hasLoaded = useRef(false)
-  const prevListRef = useRef(friendsList)
-
-  useEffect(() => {
-    const loadIn = async () => {
-      try {
-        const data = await friendStats();
-        const list = await recallFriends();
-        setFriendData(data);
-        setFriendsList(list);
-        prevListRef.current = list   // baseline: this is not a "new addition"
-        hasLoaded.current = true     // now safe to start watching for real changes
-      } catch (err) {
-        console.error(err, 'could not load')
+  const handleAddFriend = async () => {
+    try {
+      const targetId = friend.user_id ?? friend.friend_id
+      const result = await sendFriendRequest(targetId)
+      if (result.error) {
+        setErrorMsg(result.error)
+        setRequestState('error')
+        return
       }
+      setRequestState('sent')
+    } catch (err) {
+      setErrorMsg('Could not send request')
+      setRequestState('error')
     }
-    loadIn();
-  }, [])
+  }
 
-  useEffect(() => {
-    if (!hasLoaded.current) return // initial data still loading, skip
-
-    const newEntries = friendsList.filter(id => !prevListRef.current.includes(id))
-    prevListRef.current = friendsList
-
-    if (newEntries.length === 0) return // nothing actually added
-
-    const syncNewFriends = async () => {
-      try {
-        for (const id of newEntries) {
-          await addFriend({ friend_id: id })
-        }
-      } catch (err) {
-        console.error(err, 'could not add friend')
-      }
-    }
-    syncNewFriends()
-  }, [friendsList])
+  const buttonLabel = {
+    idle: 'Add Friend',
+    sent: 'Request Sent',
+    friends: 'Friends',
+    error: errorMsg,
+  }[requestState]
 
   return (
     <div className="friend-profile-page">
       <div className="friend-profile-card">
         <button className="fp-back" onClick={() => navigate('/friends')}>x</button>
-        <div className="fp-avatar">{friendData.username}</div>
-        <h2 className="fp-name">{friend.name}</h2>
+        <div className="fp-avatar">{friend.username}</div>
+        <h2 className="fp-name">{friend.username}</h2>
         <div className="fp-stat">
           <span className="fp-stat-label">Streak</span>
-          <span className="fp-stat-value">{friend.streak} days</span>
+          <span className="fp-stat-value">{friend.daysstreak ?? '—'} days</span>
         </div>
         <div className="fp-stat">
           <span className="fp-stat-label">Questions Done</span>
-          <span className="fp-stat-value">{friend.solved}</span>
+          <span className="fp-stat-value">{friend.questionsdone ?? '—'}</span>
         </div>
         <div className="fp-stat">
           <span className="fp-stat-label">Currently On</span>
-          <span className="fp-stat-value">{friend.lesson}</span>
+          <span className="fp-stat-value">{friend.lessontitle ?? '—'}</span>
         </div>
         <div className="fp-btn-row">
-          <button className="add-friend-btn" onClick={() => setFriendsList(prev => [...prev, friend.user_id])} disabled={friendsList.includes(friend.user_id)}> {friendsList.includes(friend.user_id) ? 'friend added' : 'Add Friend'}</button>
+          <button className="add-friend-btn" onClick={handleAddFriend} disabled={requestState === 'sent' || requestState === 'friends'}>
+            {buttonLabel}
+          </button>
           <button className="share-fp-btn">Share Profile</button> {/*More complex, needs to send data out of app  */}
         </div>
       </div>

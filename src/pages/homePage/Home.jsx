@@ -160,7 +160,11 @@ function Home() {
         </div>
 
         <div className="card-row">
-          {goals.map(goal => {
+          {goals.length === 0 ? (
+            <span className="create-goals" onClick={() => navigate('/settings/goals')}>
+              Create goals here
+            </span>
+          ) : goals.map(goal => {
             const { type, hasStat, current, progress } = getGoalProgress(goal)
             const isComplete = hasStat && current >= goal.goal_amnt
 
