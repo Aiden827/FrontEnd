@@ -2,7 +2,7 @@
 import { useNavigate } from 'react-router-dom'
 import './Home.css'
 import { useLesson } from '../../context/LessonContext'
-import { recallStats, getNotifs, updateNotifs } from '../../../api';
+import { recallStats, getNotifs, updateNotifs, respondFriendRequest } from '../../../api';
 import { jwtDecode } from 'jwt-decode'
 
 const goalTypeMap = {
@@ -64,17 +64,34 @@ function Home() {
     if (!notifOpen) {
       try {
         const data = await getNotifs()
-        setNotifs(Array.isArray(data) ? data : [])
-        // Mark all as read if any are unread
-        const hasUnread = data.some(n => n.isread === null)
-        if (hasUnread) {
-          await updateNotifs()
-          // Locally mark all as read so UI updates without a second fetch
-          setNotifs(prev => prev.map(n => ({ ...n, isread: new Date().toISOString() })))
+        const freshNotifs = Array.isArray(data) ? data : []
+        setNotifs(freshNotifs)
+
+        const unread = freshNotifs.filter(n => n.isread === null)
+        if (unread.length > 0) {
+          // Backend only updates one notif_id per call, so mark each unread notif individually
+          await Promise.all(unread.map(n => updateNotifs(n.notif_id)))
+          setNotifs(prev => prev.map(n =>
+            n.isread === null ? { ...n, isread: new Date().toISOString() } : n
+          ))
         }
       } catch {
         console.error('Trouble updating notifications')
       }
+    }
+  }
+
+  const handleRespond = async (notif_id, action) => {
+    try {
+      await respondFriendRequest(notif_id, action)
+      // Reflect the now-persisted type locally so UI updates without a full refetch
+      setNotifs(prev => prev.map(n =>
+        n.notif_id === notif_id
+          ? { ...n, type: action === 'accept' ? 'friend_request_accepted' : 'friend_request_rejected' }
+          : n
+      ))
+    } catch (err) {
+      console.error('Failed to respond to friend request', err)
     }
   }
 
@@ -132,10 +149,35 @@ function Home() {
                 >
                   <span className={`notif-dot ${n.isread ? 'notif-dot--read' : ''}`} />
                   <div className="notif-content">
-                    <span>{n.content}</span>
                     <span className="notif-time">
-                      {new Date(n.created_at).toLocaleDateString()}
+                      {new Date(n.created_at).toLocaleDateString()}: 
+                      <br />
                     </span>
+                    <span>
+                      {n.type === 'friend_request_accepted'
+                        ? `Accepted ${n.related_id}'s friend request`
+                        : n.type === 'friend_request_rejected'
+                          ? `Rejected ${n.related_id}'s friend request`
+                          : n.content}
+                    </span>
+
+                    {n.type === 'friend_request' && (
+                      <div className="notif-actions">
+                        <button
+                          className="notif-accept"
+                          onClick={() => handleRespond(n.notif_id, 'accept')}
+                        >
+                          Accept
+                        </button>
+                        <button
+                          className="notif-reject"
+                          onClick={() => handleRespond(n.notif_id, 'reject')}
+                        >
+                          Reject
+                        </button>
+                      </div>
+                    )}
+
                   </div>
                 </div>
               ))

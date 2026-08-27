@@ -133,7 +133,7 @@ function Profile() {
           </div>
         )}
 
-        <div className="friends-list">
+        <div className="friends-list">  
           <div className="friends-list-header">Friends</div>
           <div className="friend-search-container">
             <button className="add-friend" onClick={() => setPopup('addFriend')}>Add friend</button>
