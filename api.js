@@ -1,4 +1,4 @@
-const BASE_URL = 'http://localhost:3000'
+const BASE_URL = 'https://marginalbackend.onrender.com/'
 
 /* Auth APIs */
 export const signup = (data) => fetch(`${BASE_URL}/auth/signup`,
