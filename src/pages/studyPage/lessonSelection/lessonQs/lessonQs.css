@@ -244,3 +244,16 @@
   color: #fff;
   margin: 0;
 }
+
+.explanation-item {
+  padding-left: 0.75rem;
+  border-left: 3px solid transparent;
+}
+
+.explanation-item--correct {
+  border-left-color: #34d399;
+}
+
+.explanation-item--incorrect {
+  border-left-color: #f87171;
+}

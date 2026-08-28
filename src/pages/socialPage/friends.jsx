@@ -1,5 +1,6 @@
 ﻿import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { motion, AnimatePresence } from 'motion/react';
 import './friends.css';
 import './popup.css';
 import { recallFriends, friendStats, searchFriends } from '../../../api';
@@ -48,7 +49,7 @@ function Profile() {
   }
     loadFriends();
   }, [])
-//debounce effect
+
   useEffect(() => {
     const debounce = setTimeout(async () => {
       if (searchQuery.length < 2) {
@@ -70,6 +71,8 @@ function Profile() {
   const displayedFriends = friendSearchTerm.trim()
     ? [...friendsList].sort((a, b) => similarityScore(a.username, friendSearchTerm) - similarityScore(b.username, friendSearchTerm))
     : friendsList
+
+  const podiumValue = (entry) => tab === 'streak' ? entry.daysstreak : entry.questionsdone
 
   return (
     <>
@@ -94,42 +97,66 @@ function Profile() {
           <div className="podium">
             <div className="rank second-rank">
               <span className="rank-number">2</span>
-              {sortedList[1] && (tab === 'streak' ? sortedList[1].daysstreak : sortedList[1].questionsdone) > 0 && (
-                <>
-                  <p className="rank-username">{sortedList[1].username}</p>
-                    <p className="rank-amount">{tab === 'streak' ? sortedList[1].daysstreak : sortedList[1].questionsdone}</p>
-                </>
-              )}
+              <AnimatePresence mode="wait">
+                {sortedList[1] && podiumValue(sortedList[1]) > 0 && (
+                  <motion.div
+                    key={sortedList[1].user_id ?? sortedList[1].friend_id ?? sortedList[1].username}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    <p className="rank-username">{sortedList[1].username}</p>
+                    <p className="rank-amount">{podiumValue(sortedList[1])}</p>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
             <div className="rank first-rank">
               <span className="rank-number">1</span>
-              {sortedList[0] && (tab === 'streak' ? sortedList[0].daysstreak : sortedList[0].questionsdone) > 0 && (
-                <>
-                  <p className="rank-username">{sortedList[0].username}</p>
-                    <p className="rank-amount">{tab === 'streak' ? sortedList[0].daysstreak : sortedList[0].questionsdone}</p>
-                </>
-              )}
+              <AnimatePresence mode="wait">
+                {sortedList[0] && podiumValue(sortedList[0]) > 0 && (
+                  <motion.div
+                    key={sortedList[0].user_id ?? sortedList[0].friend_id ?? sortedList[0].username}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    <p className="rank-username">{sortedList[0].username}</p>
+                    <p className="rank-amount">{podiumValue(sortedList[0])}</p>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
             <div className="rank third-rank">
               <span className="rank-number">3</span>
-              {sortedList[2] && (tab === 'streak' ?  sortedList[2].daysstreak : sortedList[2].questionsdone) > 0 && (
-                <>
-                  <p className="rank-username">{sortedList[2].username}</p>
-                    <p className="rank-amount">{tab === 'streak' ?  sortedList[2].daysstreak : sortedList[2].questionsdone}</p>
-                </>
-              )}
+              <AnimatePresence mode="wait">
+                {sortedList[2] && podiumValue(sortedList[2]) > 0 && (
+                  <motion.div
+                    key={sortedList[2].user_id ?? sortedList[2].friend_id ?? sortedList[2].username}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    <p className="rank-username">{sortedList[2].username}</p>
+                    <p className="rank-amount">{podiumValue(sortedList[2])}</p>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           </div>
         </div>
 
         {sortedList[3] && (
           <div className="rank fourth-rank">
-            <span className="row-name"> 4 | {sortedList[3].username}: {tab === 'streak' ? sortedList[3].daysstreak : sortedList[3].questionsdone}</span>
+            <span className="row-name"> 4 | {sortedList[3].username}: {podiumValue(sortedList[3])}</span>
           </div>
         )}
         {sortedList[4] && (
           <div className="rank fifth-rank">
-            <span className="row-name"> 5 | {sortedList[4].username}: {tab === 'streak' ? sortedList[4].daysstreak : sortedList[4].questionsdone}</span>
+            <span className="row-name"> 5 | {sortedList[4].username}: {podiumValue(sortedList[4])}</span>
           </div>
         )}
 
@@ -145,9 +172,11 @@ function Profile() {
               placeholder="Search friends..."
             />
           </div>
-          {displayedFriends.map((friend, i) => (
-            <div
-              key={i}
+          {displayedFriends.map((friend) => (
+            <motion.div
+              key={friend.friend_id ?? friend.user_id ?? friend.id}
+              layout
+              transition={{ duration: 0.2, ease: 'easeOut' }}
               className="friend-row"
               onClick={() => {
                 const stats = friendData.find(f => f.friend_id === friend.friend_id) ?? {}
@@ -155,46 +184,61 @@ function Profile() {
               }}
             >
               {friend.username}
-            </div>
+            </motion.div>
           ))}
         </div>
       </div>
 
-      {popup && (
-        <div className="popup-overlay" onClick={() => setPopup(null)}>
-          <div className="popup-box" onClick={(e) => e.stopPropagation()}>
-            <button className="popup-close" onClick={() => setPopup(null)}>✕</button>
+      <AnimatePresence>
+        {popup && (
+          <motion.div
+            className="popup-overlay"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.12 }}
+            onClick={() => setPopup(null)}
+          >
+            <motion.div
+              className="popup-box"
+              initial={{ opacity: 0, scale: 0.97 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.97 }}
+              transition={{ duration: 0.12 }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button className="popup-close" onClick={() => setPopup(null)}>✕</button>
 
-            {popup === 'addFriend' && (
-              <>
-                <h2 className="popup-title">Add a Friend</h2>
-                <input
-                  className="popup-input"
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Enter username..."
-                />
-                {searchResults.map((user) => (
-                  <div
-                    key={user.user_id}
-                    className={`search-result-row${friendIds.has(user.user_id) ? ' already-friend' : ''}`}
-                    onClick={() => {
-                      setPopup(null)
-                      setSearchQuery('')
-                      setSearchResults([])
-                      navigate(`/friends/${user.username}`, { state: { ...user, isFriend: friendIds.has(user.user_id) } })
-                    }}
-                  >
-                    {user.username}
-                  </div>
-                ))}
-                <div className="scanning-box">Scan Friend QR</div>
-              </>
-            )}
-          </div>
-        </div>
-      )}
+              {popup === 'addFriend' && (
+                <>
+                  <h2 className="popup-title">Add a Friend</h2>
+                  <input
+                    className="popup-input"
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Enter username..."
+                  />
+                  {searchResults.map((user) => (
+                    <div
+                      key={user.user_id}
+                      className={`search-result-row${friendIds.has(user.user_id) ? ' already-friend' : ''}`}
+                      onClick={() => {
+                        setPopup(null)
+                        setSearchQuery('')
+                        setSearchResults([])
+                        navigate(`/friends/${user.username}`, { state: { ...user, isFriend: friendIds.has(user.user_id) } })
+                      }}
+                    >
+                      {user.username}
+                    </div>
+                  ))}
+                </>
+              )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   )
 }

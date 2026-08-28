@@ -274,20 +274,25 @@ const handleFinish = async () => {
         </section>
 
         {explanationChoices.length > 0 && (
-          <section className="lessonqs-card lessonqs-card--explanation">
-            {explanationChoices.map((choice) => (
-              <div
-                key={choice.key}
-                className={`explanation-item${choice.isCorrect ? ' explanation-item--correct' : ' explanation-item--incorrect'}`}
-              >
-                <p className="explanation-label">
-                  {choice.isCorrect ? 'Correct' : 'Not quite'}: {choice.text}
-                </p>
-                <p className="answer-explanation">{choice.explanation}</p>
-              </div>
-            ))}
-          </section>
-        )}
+          <motion.section
+            className="lessonqs-card lessonqs-card--explanation"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.25, ease: 'easeOut' }}
+          >
+    {explanationChoices.map((choice) => (
+      <div
+        key={choice.key}
+        className={`explanation-item${choice.isCorrect ? ' explanation-item--correct' : ' explanation-item--incorrect'}`}
+      >
+        <p className="explanation-label">
+          {choice.isCorrect ? 'Correct' : 'Not quite'}: {choice.text}
+        </p>
+        <p className="answer-explanation">{choice.explanation}</p>
+      </div>
+    ))}
+  </motion.section>
+)}
       </div>
 
       <div className="lessonqs-nav">

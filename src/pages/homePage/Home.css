@@ -23,25 +23,85 @@
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cpath d='M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z'/%3E%3C/svg%3E") no-repeat center / contain;
 }
 
-.notif-bell::after {
-  content: '';
+.notif-badge {
   position: absolute;
-  top: 2px;
-  right: 2px;
-  width: 8px;
-  height: 8px;
+  top: -4px;
+  right: -4px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 3px;
   background: #ef4444;
-  border-radius: 50%;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 0.6rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   border: 1.5px solid #173D2B;
 }
 
-.card-row {
+.goals-row-wrapper {
   display: flex;
+  align-items: stretch;
   gap: 0.5rem;
 }
 
-.card {
+.streak-card {
+  flex-shrink: 0;
+  width: 96px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.6rem 0.4rem;
+  background: #238c5a;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 12px;
+}
+
+.streak-bar-track {
+  position: relative;
+  width: 20px;
   flex: 1;
+  min-height: 300px;
+  background: rgba(23, 61, 43, 0.2);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.streak-bar-fill {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: #C96F4A;
+  border-radius: 999px;
+}
+
+.streak-label {
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: #fff;
+  text-align: center;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* was: display: flex; gap: 0.5rem; — now wraps within its own box, and grows to fill remaining width beside .streak-card */
+.card-row {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-content: flex-start;
+}
+
+/* was: flex: 1; — added min-width + flex-basis so cards wrap at a sane width instead of shrinking indefinitely */
+.card {
+  flex: 1 1 110px;
+  min-width: 100px;
   display: flex;
   flex-direction: column;
   padding: 0.6rem;
@@ -115,29 +175,38 @@
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  padding: 0.75rem;
+  padding: 0.9rem;
   background: #238c5a;
   border: 1px solid rgba(0, 0, 0, 0.08);
   border-radius: 12px;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  transition: box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.continueLearningCard:hover {
+  background: #2a9d68;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
 }
 
 .CLC-title {
-  font-size: 1.25rem;
+  font-size: 1.5rem;
   font-weight: 600;
   color: #fff;
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
 
+.carousel-track-wrapper {
+  flex: 1;
+  overflow: hidden;
+  font-size: 1.2rem;
+}
+
 .carousel {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-}
-
-.carousel-track-wrapper {
-  flex: 1;
-  overflow: hidden;
 }
 
 .carousel-track {

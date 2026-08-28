@@ -264,14 +264,14 @@ export const getNotifs = () =>
     headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
   }).then(res => res.json())
 
-export const updateNotifs = (notifId, isRead) => 
+export const updateNotifs = (notif_id, isRead) => 
   fetch(`${BASE_URL}/notifs/updateNotifs`, {
     method: 'PUT',
     headers: {
       "Content-Type": 'application/json',
       "Authorization": `Bearer ${localStorage.getItem('token')}`
     },
-    body: JSON.stringify({ notifId, isRead })
+    body: JSON.stringify({ notif_id, isRead })
   }).then(res => res.json())
 
 export const createNotif = (type, message) => {
@@ -295,12 +295,12 @@ export const sendFriendRequest = (friendId) =>
         body: JSON.stringify({ friend_id: friendId })
     }).then(res => res.json())
 
-export const respondFriendRequest = (notifId, action) =>
+export const respondFriendRequest = (notif_id, action) =>
     fetch(`${BASE_URL}/friend/respondFriendRequest`, {
         method: 'POST',
         headers: {
             "Content-Type": 'application/json',
             "Authorization": `Bearer ${localStorage.getItem('token')}`
         },
-        body: JSON.stringify({ notif_id: notifId, action })
+        body: JSON.stringify({ notif_id: notif_id, action })
     }).then(res => res.json())

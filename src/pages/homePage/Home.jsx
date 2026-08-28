@@ -1,5 +1,6 @@
 ﻿import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { motion, AnimatePresence } from 'framer-motion'
 import './Home.css'
 import { useLesson } from '../../context/LessonContext'
 import { recallStats, getNotifs, updateNotifs, respondFriendRequest } from '../../../api';
@@ -25,6 +26,9 @@ const goalLabelMap = {
   Lessons: (amnt) => `Finish ${amnt} Lessons`,
 }
 
+// No goal set: bar always shows a fixed n/1.5n ratio (== 1/1.5, constant regardless of n)
+const NO_GOAL_STREAK_RATIO = (1 / 1.5) * 100
+
 function Home() {
   const [stats, setStats] = useState({});
   const [notifOpen, setNotifOpen] = useState(false)
@@ -46,7 +50,6 @@ function Home() {
     loadStats();
   }, [])
 
-  // Fetch notifs on mount for unread badge count
   useEffect(() => {
     const loadNotifs = async () => {
       try {
@@ -67,16 +70,15 @@ function Home() {
         const freshNotifs = Array.isArray(data) ? data : []
         setNotifs(freshNotifs)
 
-        const unread = freshNotifs.filter(n => n.isread === null)
+        const unread = freshNotifs.filter(n => !n.isRead && n.type !== 'friend_request')
         if (unread.length > 0) {
-          // Backend only updates one notif_id per call, so mark each unread notif individually
           await Promise.all(unread.map(n => updateNotifs(n.notif_id)))
           setNotifs(prev => prev.map(n =>
-            n.isread === null ? { ...n, isread: new Date().toISOString() } : n
+            !n.isRead && n.type !== 'friend_request' ? { ...n, isRead: true } : n
           ))
         }
-      } catch {
-        console.error('Trouble updating notifications')
+      } catch (err) {
+        console.error({'Trouble updating notifications': err})
       }
     }
   }
@@ -84,7 +86,6 @@ function Home() {
   const handleRespond = async (notif_id, action) => {
     try {
       await respondFriendRequest(notif_id, action)
-      // Reflect the now-persisted type locally so UI updates without a full refetch
       setNotifs(prev => prev.map(n =>
         n.notif_id === notif_id
           ? { ...n, type: action === 'accept' ? 'friend_request_accepted' : 'friend_request_rejected' }
@@ -95,12 +96,11 @@ function Home() {
     }
   }
 
-  const unreadCount = notifs.filter(n => n.isread === null).length
+  const unreadCount = notifs.filter(n => !n.isRead).length
 
   const getGoalProgress = (goal) => {
     const type = goalTypeMap[goal.goalType]
 
-    // Lessons is computed (current_lesson_id - lessonanchor), not a direct stat field
     if (type === 'Lessons') {
       const currentLessonId = stats.current_lesson_id ?? 0
       const lessonanchor = stats.lessonanchor ?? 0
@@ -130,6 +130,16 @@ function Home() {
     navigate(`/studyPage/lesson/${stats.current_lesson_id}`)
   }
 
+  // Days streak is pulled out of the wrapping row — it's always shown, regardless of goals
+  const daysGoal = goals.find((goal) => goalTypeMap[goal.goalType] === 'Days')
+  const hasDaysGoal = !!daysGoal
+  const daysGoalInfo = hasDaysGoal ? getGoalProgress(daysGoal) : null
+  const daysStreak = Math.round(Number(stats.daysstreak) || 0)
+  const streakProgress = hasDaysGoal ? daysGoalInfo.progress : NO_GOAL_STREAK_RATIO
+
+  // Remaining goals (everything except Days) still wrap normally
+  const otherGoals = goals.filter((goal) => goalTypeMap[goal.goalType] !== 'Days')
+
   return (
     <>
       {notifOpen && (
@@ -145,9 +155,9 @@ function Home() {
               notifs.map(n => (
                 <div
                   key={n.notif_id}
-                  className={`notif-item notif-item--${n.type} ${n.isread ? 'notif-item--read' : 'notif-item--unread'}`}
+                  className={`notif-item notif-item--${n.type} ${n.isRead ? 'notif-item--read' : 'notif-item--unread'}`}
                 >
-                  <span className={`notif-dot ${n.isread ? 'notif-dot--read' : ''}`} />
+                  <span className={`notif-dot ${n.isRead ? 'notif-dot--read' : ''}`} />
                   <div className="notif-content">
                     <span className="notif-time">
                       {new Date(n.created_at).toLocaleDateString()}: 
@@ -177,7 +187,6 @@ function Home() {
                         </button>
                       </div>
                     )}
-
                   </div>
                 </div>
               ))
@@ -188,53 +197,103 @@ function Home() {
 
       <div className="home">
         <div className="notif-bell" onClick={handleOpenNotifs}>
-          {unreadCount > 0 && (
-            <span className="notif-badge">{unreadCount}</span>
-          )}
+          <AnimatePresence>
+            {unreadCount > 0 && (
+              <motion.span
+                className="notif-badge"
+                initial={{ scale: 0, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0, opacity: 0 }}
+                transition={{ duration: 0.2, ease: 'easeOut' }}
+              >
+                {unreadCount}
+              </motion.span>
+            )}
+          </AnimatePresence>
         </div>
         <h1>Welcome Back, {username}!</h1>
 
-        <div className="continueLearningCard" onClick={handleContinueLearning}>
+        <motion.div
+          className="continueLearningCard"
+          onClick={handleContinueLearning}
+          whileTap={{ scale: 0.97 }}
+          transition={{ duration: 0.15, ease: 'easeOut' }}
+        >
           <h2 className="CLC-title">Continue Learning?</h2>
           <div className="carousel-track-wrapper">
             <div>{stats.lessontitle}</div>
           </div>
-        </div>
+        </motion.div>
 
-        <div className="card-row">
-          {goals.length === 0 ? (
-            <span className="create-goals" onClick={() => navigate('/settings/goals')}>
-              Create goals here
+        <div className="goals-row-wrapper">
+          <div className="streak-card">
+            <div className="streak-bar-track">
+              <motion.div
+                className="streak-bar-fill"
+                animate={{ height: `${streakProgress}%` }}
+                transition={{ duration: 0.6, ease: 'easeOut' }}
+              />
+            </div>
+            <span className="streak-label">
+              {hasDaysGoal ? `${daysGoalInfo.current} / ${daysGoal.goal_amnt}` : `Day: ${daysStreak}`}
             </span>
-          ) : goals.map(goal => {
-            const { type, hasStat, current, progress } = getGoalProgress(goal)
-            const isComplete = hasStat && current >= goal.goal_amnt
+          </div>
 
-            return (
-              <div className={`card ${isComplete ? 'card--complete' : ''}`} key={goal.goal_id}>
-                {isComplete && <div className="card-checkmark">✓</div>}
-                <h3 className="card-title">{type}</h3>
-                {hasStat ? (
-                  <>
-                    <p className="card-value">{
-                      {
-                        'Questions': `${current} Questions Done Today`,
-                        'Minutes': `${current} Minutes Practiced`,
-                        'Days': `${current}-Day Streak`,
-                        'Lessons': `${current} Lessons Completed`
-                      }[type]}
-                    </p>
-                    <div className="progress-bar">
-                      <div className="progress-fill" style={{ width: `${progress}%` }} />
-                    </div>
-                    <span className="progress-label">{current} / {goal.goal_amnt}</span>
-                  </>
-                ) : (
-                  <span className="card-value">cannot be retrieved</span>
-                )}
-              </div>
-            )
-          })}
+          <div className="card-row">
+            {otherGoals.length === 0 ? (
+              <span className="create-goals" onClick={() => navigate('/settings/goals')}>
+                Create goals here
+              </span>
+            ) : otherGoals.map(goal => {
+              const { type, hasStat, current, progress } = getGoalProgress(goal)
+              const isComplete = hasStat && current >= goal.goal_amnt
+
+              return (
+                <motion.div
+                  className="card"
+                  key={goal.goal_id}
+                  animate={{ backgroundColor: isComplete ? '#1c6e45' : '#238c5a' }}
+                  transition={{ duration: 0.6, ease: 'easeInOut' }}
+                >
+                  <AnimatePresence>
+                    {isComplete && (
+                      <motion.div
+                        className="card-checkmark"
+                        initial={{ scale: 0, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        exit={{ scale: 0, opacity: 0 }}
+                        transition={{ duration: 0.3, ease: 'easeOut' }}
+                      >
+                        ✓
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                  <h3 className="card-title">{type}</h3>
+                  {hasStat ? (
+                    <>
+                      <p className="card-value">{
+                        {
+                          'Questions': `${current} Questions Done Today`,
+                          'Minutes': `${current} Minutes Practiced`,
+                          'Lessons': `${current} Lessons Completed`
+                        }[type]}
+                      </p>
+                      <div className="progress-bar">
+                        <motion.div
+                          className="progress-fill"
+                          animate={{ width: `${progress}%` }}
+                          transition={{ duration: 0.6, ease: 'easeOut' }}
+                        />
+                      </div>
+                      <span className="progress-label">{current} / {goal.goal_amnt}</span>
+                    </>
+                  ) : (
+                    <span className="card-value">cannot be retrieved</span>
+                  )}
+                </motion.div>
+              )
+            })}
+          </div>
         </div>
       </div>
     </>
