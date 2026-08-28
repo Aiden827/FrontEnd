@@ -1,4 +1,4 @@
-const BASE_URL = 'https://app.netlify.com/projects/calm-strudel-f70bf6/overview'
+const BASE_URL = 'https://marginalbackend.onrender.com'
 
 /* Auth APIs */
 export const signup = (data) => fetch(`${BASE_URL}/auth/signup`,
