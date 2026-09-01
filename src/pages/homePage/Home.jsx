@@ -29,6 +29,65 @@ const goalLabelMap = {
 // No goal set: bar always shows a fixed n/1.5n ratio (== 1/1.5, constant regardless of n)
 const NO_GOAL_STREAK_RATIO = (1 / 1.5) * 100
 
+const DAY_MS = 24 * 60 * 60 * 1000
+
+function getTimeLeftToday() {
+  const now = new Date()
+  const endOfDay = new Date(now)
+  endOfDay.setHours(23, 59, 59, 999)
+
+  const diffMs = endOfDay - now
+  const hours = Math.floor(diffMs / (1000 * 60 * 60))
+  const minutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60))
+  const fractionLeft = Math.max(diffMs / DAY_MS, 0)
+
+  return { hours, minutes, fractionLeft }
+}
+
+const RING_RADIUS = 42
+const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS
+
+function TimeLeftCard() {
+  const [timeLeft, setTimeLeft] = useState(getTimeLeftToday())
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setTimeLeft(getTimeLeftToday())
+    }, 60000) // recompute every minute, no need for per-second ticking
+
+    return () => clearInterval(interval)
+  }, [])
+
+  // Ring fills up as the day passes (shows elapsed time, not remaining)
+  const strokeDashoffset = RING_CIRCUMFERENCE * timeLeft.fractionLeft
+  return (
+    <div className="time-left-card">
+      <svg viewBox="0 0 100 100" className="time-left-ring">
+        <circle
+          cx="50"
+          cy="50"
+          r={RING_RADIUS}
+          className="time-left-track"
+        />
+        <motion.circle
+          cx="50"
+          cy="50"
+          r={RING_RADIUS}
+          className="time-left-progress"
+          strokeDasharray={RING_CIRCUMFERENCE}
+          animate={{ strokeDashoffset }}
+          transition={{ duration: 0.6, ease: 'easeOut' }}
+          transform="rotate(-90 50 50)"
+        />
+      </svg>
+      <div className="time-left-text">
+        <span className="time-left-value">{timeLeft.hours}h {timeLeft.minutes}m</span>
+        <span className="time-left-label">left today</span>
+      </div>
+    </div>
+  )
+}
+
 function Home() {
   const [stats, setStats] = useState({});
   const [notifOpen, setNotifOpen] = useState(false)
@@ -239,60 +298,64 @@ function Home() {
             </span>
           </div>
 
-          <div className="card-row">
-            {otherGoals.length === 0 ? (
-              <span className="create-goals" onClick={() => navigate('/settings/goals')}>
-                Create goals here
-              </span>
-            ) : otherGoals.map(goal => {
-              const { type, hasStat, current, progress } = getGoalProgress(goal)
-              const isComplete = hasStat && current >= goal.goal_amnt
+          <div className="goals-column">
+            <div className="card-row">
+              {otherGoals.length === 0 ? (
+                <span className="create-goals" onClick={() => navigate('/settings/goals')}>
+                  Create goals here
+                </span>
+              ) : otherGoals.map(goal => {
+                const { type, hasStat, current, progress } = getGoalProgress(goal)
+                const isComplete = hasStat && current >= goal.goal_amnt
 
-              return (
-                <motion.div
-                  className="card"
-                  key={goal.goal_id}
-                  animate={{ backgroundColor: isComplete ? '#1c6e45' : '#238c5a' }}
-                  transition={{ duration: 0.6, ease: 'easeInOut' }}
-                >
-                  <AnimatePresence>
-                    {isComplete && (
-                      <motion.div
-                        className="card-checkmark"
-                        initial={{ scale: 0, opacity: 0 }}
-                        animate={{ scale: 1, opacity: 1 }}
-                        exit={{ scale: 0, opacity: 0 }}
-                        transition={{ duration: 0.3, ease: 'easeOut' }}
-                      >
-                        ✓
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                  <h3 className="card-title">{type}</h3>
-                  {hasStat ? (
-                    <>
-                      <p className="card-value">{
-                        {
-                          'Questions': `${current} Questions Done Today`,
-                          'Minutes': `${current} Minutes Practiced`,
-                          'Lessons': `${current} Lessons Completed`
-                        }[type]}
-                      </p>
-                      <div className="progress-bar">
+                return (
+                  <motion.div
+                    className="card"
+                    key={goal.goal_id}
+                    animate={{ backgroundColor: isComplete ? '#1c6e45' : '#238c5a' }}
+                    transition={{ duration: 0.6, ease: 'easeInOut' }}
+                  >
+                    <AnimatePresence>
+                      {isComplete && (
                         <motion.div
-                          className="progress-fill"
-                          animate={{ width: `${progress}%` }}
-                          transition={{ duration: 0.6, ease: 'easeOut' }}
-                        />
-                      </div>
-                      <span className="progress-label">{current} / {goal.goal_amnt}</span>
-                    </>
-                  ) : (
-                    <span className="card-value">cannot be retrieved</span>
-                  )}
-                </motion.div>
-              )
-            })}
+                          className="card-checkmark"
+                          initial={{ scale: 0, opacity: 0 }}
+                          animate={{ scale: 1, opacity: 1 }}
+                          exit={{ scale: 0, opacity: 0 }}
+                          transition={{ duration: 0.3, ease: 'easeOut' }}
+                        >
+                          ✓
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                    <h3 className="card-title">{type}</h3>
+                    {hasStat ? (
+                      <>
+                        <p className="card-value">{
+                          {
+                            'Questions': `${current} Questions Done Today`,
+                            'Minutes': `${current} Minutes Practiced`,
+                            'Lessons': `${current} Lessons Completed`
+                          }[type]}
+                        </p>
+                        <div className="progress-bar">
+                          <motion.div
+                            className="progress-fill"
+                            animate={{ width: `${progress}%` }}
+                            transition={{ duration: 0.6, ease: 'easeOut' }}
+                          />
+                        </div>
+                        <span className="progress-label">{current} / {goal.goal_amnt}</span>
+                      </>
+                    ) : (
+                      <span className="card-value">cannot be retrieved</span>
+                    )}
+                  </motion.div>
+                )
+              })}
+            </div>
+
+            <TimeLeftCard />
           </div>
         </div>
       </div>

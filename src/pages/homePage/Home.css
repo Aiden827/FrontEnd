@@ -396,3 +396,72 @@
 .notif-dot--read {
   background: rgba(255, 255, 255, 0.2);
 }
+
+.goals-column {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.time-left-card {
+  position: relative;
+  flex: 1;
+  min-height: 60px;
+  width: auto;
+  height: 100%;
+  aspect-ratio: 1 / 1;
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #238c5a;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 12px;
+  padding: 0.4rem;
+  box-sizing: border-box;
+  align-self: flex-start;
+}
+
+.time-left-ring {
+  width: 100%;
+  height: 100%;
+  max-width: 150px;
+  max-height: 150px;
+}
+
+.time-left-track {
+  fill: none;
+  stroke: rgba(23, 61, 43, 0.2);
+  stroke-width: 8;
+}
+
+.time-left-progress {
+  fill: none;
+  stroke: #C96F4A;
+  stroke-width: 8;
+  stroke-linecap: round;
+}
+
+.time-left-text {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  pointer-events: none;
+}
+
+.time-left-value {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+.time-left-label {
+  font-size: 0.6rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.7);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
