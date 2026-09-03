@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import { useLesson } from '../../context/LessonContext'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
 import './subpage.css'
 import './Settings.css'
 import './DailyGoals.css'
@@ -9,12 +10,25 @@ function DailyGoals() {
   const navigate = useNavigate()
   const { goals, updateGoalAmount, addGoal, deleteGoal } = useLesson()
   const [showPopup, setShowPopup] = useState(false)
-
+  const popupRef = useRef(null)
 
   useEffect(() => {
-  goals.forEach(g => console.log('Goal:', g.goal_id, 'Type:', g.goalType, 'Amount:', g.goal_amnt));
+    goals.forEach(g => console.log('Goal:', g.goal_id, 'Type:', g.goalType, 'Amount:', g.goal_amnt));
   }, [goals])
 
+  // close popup on outside click
+  useEffect(() => {
+    if (!showPopup) return
+
+    const handleClickOutside = (e) => {
+      if (popupRef.current && !popupRef.current.contains(e.target)) {
+        setShowPopup(false)
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [showPopup])
 
   const goalTypeMap = {
     1: 'Questions',
@@ -44,53 +58,61 @@ function DailyGoals() {
       <h1 className="subpage-title">Daily Goals</h1>
       <div className="settings-section">
         <span className="settings-section-label">Your Goals</span>
-        <div className="addGoal-row">
+        <div className="addGoal-row" ref={popupRef}>
           <div className="addGoal" onClick={() => setShowPopup(!showPopup)}>
             <h2 className="add-btn">+</h2>
             Add Goal
           </div>
           {showPopup && (
             <div className="goal-popup">
-              {availableTypes.map(type => (
-                <button 
-                  key={type}
-                  className="popup-option"
-                  onClick={() => handleAddGoal(type)}
-                >
-                  {goalTypeMap[type]}
-                </button>
-              ))}
+              {availableTypes.length === 0 ? (
+                <span className="popup-empty">All goals added</span>
+              ) : (
+                availableTypes.map(type => (
+                  <button
+                    key={type}
+                    className="popup-option"
+                    onClick={() => handleAddGoal(type)}
+                  >
+                    {goalTypeMap[type]}
+                  </button>
+                ))
+              )}
             </div>
           )}
         </div>
-        {goals.map((goal) => (
-          <div key={goal.goal_id} className="goal-container">
-            <div className="goal-header">
-              <span className="goal-label">
-                {goal.goalType === 4
-                  ? `${goal.goal_amnt} ${goalTypeMap[goal.goalType]} Streak`
-                  : `${goal.goal_amnt} ${goalTypeMap[goal.goalType]} a Day`}
-              </span>
-              <button className="delete-btn" onClick={() => deleteGoal(goal.goal_id)}>x</button>
-            </div>
-            <div className="goal-amount-row">
-              {/*<input 
-                type="number" 
-                min="0" 
-                value={goal.goal_amnt} 
-                onChange={(e) => updateGoalAmount(goal.goal_id, e.target.value)}
-                className="goal-number-input"
-              /> */}
-              <input 
-                type="range" 
-                min={goalTypeRanges[goal.goalType].min} 
-                max={goalTypeRanges[goal.goalType].max} 
-                value={goal.goal_amnt} 
-                onChange={(e) => updateGoalAmount(goal.goal_id, e.target.value)} 
-              />
-            </div>
-          </div>
-        ))}
+
+        <AnimatePresence initial={false}>
+          {goals.map((goal) => (
+            <motion.div
+              key={goal.goal_id}
+              layout
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0, marginTop: 0 }}
+              transition={{ duration: 0.25, ease: 'easeInOut' }}
+              className="goal-container"
+            >
+              <div className="goal-header">
+                <span className="goal-label">
+                  {goal.goalType === 4
+                    ? `${goal.goal_amnt} ${goalTypeMap[goal.goalType]} Streak`
+                    : `${goal.goal_amnt} ${goalTypeMap[goal.goalType]} a Day`}
+                </span>
+                <button className="delete-btn" onClick={() => deleteGoal(goal.goal_id)}>x</button>
+              </div>
+              <div className="goal-amount-row">
+                <input
+                  type="range"
+                  min={goalTypeRanges[goal.goalType].min}
+                  max={goalTypeRanges[goal.goalType].max}
+                  value={goal.goal_amnt}
+                  onChange={(e) => updateGoalAmount(goal.goal_id, e.target.value)}
+                />
+              </div>
+            </motion.div>
+          ))}
+        </AnimatePresence>
       </div>
     </div>
   )

@@ -25,7 +25,7 @@
     border-radius: 50%;
     display: flex;
     align-items: center;
-    justify-content: flex-end;
+    justify-content: center;
     font-size: 0.8rem;
     font-weight: 700;
     color: #fff;
@@ -41,6 +41,7 @@
     background: #1E4633;
     border-radius: 8px;
     margin-top: 0.5rem;
+    overflow: hidden;
 }
 
 .goal-header {
@@ -55,6 +56,7 @@
     color: #fff;
     flex: 1;
 }
+
 .goal-input {
     flex: 1;
     border: none;
@@ -75,6 +77,11 @@
     color: #fff;
     cursor: pointer;
     flex-shrink: 0;
+    transition: background-color 0.15s;
+}
+
+.delete-btn:hover {
+    background-color: rgba(255, 255, 255, 0.3);
 }
 
 .goal-select {
@@ -109,9 +116,10 @@
 .goal-popup {
     position: absolute;
     top: calc(100% + 0.5rem);
-    width: 12%;
     left: 0;
-    right: 0;
+    min-width: 160px;
+    width: max-content;
+    max-width: 240px;
     background: #2f7052;
     border: 1px solid rgba(255, 255, 255, 0.2);
     border-radius: 8px;
@@ -123,12 +131,12 @@
 }
 
 .popup-option {
-    padding: 0.75rem 0.9rem;
+    padding: 0.7rem 0.9rem;
     background: none;
     border: none;
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     color: #fff;
-    font-size: 0.75rem;
+    font-size: 0.85rem;
     font-weight: 500;
     cursor: pointer;
     text-align: left;
@@ -141,4 +149,10 @@
 
 .popup-option:hover {
     background-color: rgba(255, 255, 255, 0.1);
+}
+
+.popup-empty {
+    padding: 0.7rem 0.9rem;
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.6);
 }
